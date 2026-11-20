@@ -1,0 +1,12 @@
+node_modules/
+dist/
+dist-web/
+.env.local
+.env.*.local
+test-results/
+playwright-report/
+*.zip
+.DS_Store
+.nano-profile/
+.nano-chrome-profile/
+.copy-guard.json

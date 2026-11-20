@@ -1,0 +1,28 @@
+{
+  "name": "lucido-lens-chrome",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Lucido Lens for Chrome: translate and explain web text or screen regions with on-device Gemini Nano first, cloud Gemini only with consent (Firebase AI Logic hybrid inference).",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev:web": "vite --config vite.config.ts",
+    "preview:web": "vite preview --config vite.config.ts --port 4178 --strictPort",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "icons": "node scripts/icons.mjs"
+  },
+  "dependencies": {
+    "firebase": "13.4.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@types/chrome": "^0.3.7",
+    "esbuild": "^0.25.12",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6",
+    "vitest": "^3.2.7"
+  }
+}

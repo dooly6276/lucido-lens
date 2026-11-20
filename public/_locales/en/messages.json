@@ -1,0 +1,9 @@
+{
+  "extName": { "message": "Lucido Lens for Chrome" },
+  "extDescription": { "message": "Translate and explain text or any part of a page. Runs on-device with Gemini Nano first and uses the cloud only when you allow it." },
+  "actionTitle": { "message": "Open Lucido Lens" },
+  "cmdArea": { "message": "Select an area of the page to translate and explain" },
+  "menuText": { "message": "Translate and explain \"%s\"" },
+  "menuImage": { "message": "Translate and explain this image" },
+  "menuArea": { "message": "Select an area to translate and explain" }
+}

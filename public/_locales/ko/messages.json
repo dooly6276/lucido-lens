@@ -1,0 +1,9 @@
+{
+  "extName": { "message": "Lucido Lens for Chrome" },
+  "extDescription": { "message": "웹 페이지의 글과 화면 일부를 번역하고 쉽게 설명합니다. 기기 안의 Gemini Nano를 먼저 사용하고, 허용한 경우에만 클라우드를 사용합니다." },
+  "actionTitle": { "message": "Lucido Lens 열기" },
+  "cmdArea": { "message": "페이지 영역을 선택해 번역 및 설명" },
+  "menuText": { "message": "\"%s\" 번역 및 설명" },
+  "menuImage": { "message": "이 이미지 번역 및 설명" },
+  "menuArea": { "message": "영역 선택해 번역 및 설명" }
+}
