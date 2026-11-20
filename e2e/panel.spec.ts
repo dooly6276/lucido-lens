@@ -175,7 +175,7 @@ test('Korean target: Nano (English) + on-device Translator chain stays on the de
     };
   });
   await open(page, { target: 'ko', policy: 'ask', uiLanguage: 'ko' });
-  await expect(page.locator('#device-status')).toHaveText('기기 내 AI 사용 가능');
+  await expect(page.locator('#device-status')).toHaveText('온디바이스 AI 사용 가능');
   await page.fill('#text', SAMPLE);
   await page.click('#go');
   await expect(page.locator('#source-label')).toHaveText('이 기기에서 처리됨');
