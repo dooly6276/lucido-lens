@@ -96,9 +96,23 @@ Permissions are kept small: no `<all_urls>` host permission and no content scrip
 
 ## Testing
 
-- `npm run test`: router decisions for every privacy mode and device state (device-only never reaches the cloud), JSON parsing, crop math.
-- `npm run e2e`: the panel runs as a web page in headless Chromium. A fake `window.LanguageModel` and `Translator` stand in for Gemini Nano (headless Chromium ships only an echo stub). The tests check that on-device paths make **zero** requests to the Gemini endpoint, that *Ask* shows consent and *Cancel* sends nothing, that the Korean chain stays on device, and they make **real** cloud calls (text and image) through Firebase AI Logic with App Check. Set `SKIP_CLOUD=1` to skip the network tests.
-- Manual check with real Gemini Nano: see *Install*. On a machine with Nano, the status line shows *On-device AI ready* and results say *Processed on this device / Gemini Nano*.
+- `npm run test`: router decisions for every privacy mode and device state (device-only never reaches the cloud), JSON parsing, crop math, copied-translation detection.
+- `npm run e2e`: the panel runs as a web page in headless Chromium. A fake `window.LanguageModel` and `Translator` stand in for Gemini Nano (Playwright's Chromium only has an echo stub). The tests check that on-device paths make **zero** requests to the Gemini endpoint, that *Ask* shows consent and *Cancel* sends nothing, that the Korean chain stays on device, that the area overlay returns the dragged rectangle, and they make **real** cloud calls (text and image) through Firebase AI Logic with an App Check token. Set `SKIP_CLOUD=1` to skip the network tests.
+- **Real Gemini Nano, real extension, no window.** These scripts run Google Chrome in new headless mode with its own profile and drive it over a CDP pipe:
+  - `node scripts/nano-chrome.mjs --download` downloads Gemini Nano into `.nano-chrome-profile` and prints availability per language.
+  - `node scripts/ext-nano-check.mjs en ko ja` loads `dist/` with `Extensions.loadUnpacked`, opens the panel page, and runs a German contract clause through Firebase AI Logic on device. `IMAGE=1` sends an image instead; `CLOUD=1` hides the Prompt API to exercise the consented cloud path inside the extension.
+  - `node scripts/ext-flow-check.mjs` (with `python3 -m http.server 4179 -d e2e/fixture`) drives the service worker: reads a real page selection, shows the area overlay, drags over a sign with CDP mouse events, captures and crops the tab, and checks both answers come from Gemini Nano. CDP cannot produce the user gesture that grants `activeTab`, so this script loads a test copy with `<all_urls>`; the shipped manifest has no host permissions.
+
+Results on a MacBook Pro (Apple M5 Pro), Google Chrome 158, 2026-11-20:
+
+| Check | Result |
+|---|---|
+| Nano availability | English, Japanese, image input: available after download. Korean output: unavailable. Translator en to ko: available. |
+| Text, English, on device | Gemini Nano, about 3.5 to 15 s |
+| Text, Korean, on device | Gemini Nano + Chrome Translator, 3.5 s |
+| Text, Japanese, on device | Gemini Nano; the first answer copied the German original into the translation field, so the app re-asks Nano with a translation-only prompt (about 25 s total) |
+| Area capture of a sign, on device | Gemini Nano multimodal, 6.6 s ("Exit blocked. Please use staircase B.") |
+| Text and image, cloud | gemini-3.5-flash-lite through Firebase AI Logic, 2 to 8 s |
 
 ## Built during the hackathon, and prior work
 

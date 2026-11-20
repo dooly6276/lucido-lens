@@ -85,7 +85,6 @@ function mainView(): string {
       <textarea id="text" rows="4" placeholder="${esc(t('inputPlaceholder'))}" aria-label="${esc(t('inputPlaceholder'))}"></textarea>
       <div class="actions">
         <button class="primary" id="go">${esc(t('explain'))}</button>
-        ${isExtension ? `<button class="secondary" id="area">${esc(t('selectArea'))}</button>` : ''}
         <label class="secondary file">${esc(t('chooseImage'))}<input type="file" id="file" accept="image/png,image/jpeg" hidden /></label>
       </div>
     </section>
@@ -161,10 +160,10 @@ function renderResult(input: ExplainInput, o: ExplainOutcome, note?: string) {
         <small>${esc(onDevice ? t('sourceDeviceNote') : t('sourceCloudNote'))}</small>
       </div>
       ${note ? `<p class="note">${esc(note)}</p>` : ''}
-      ${o.result.translation ? `<h2>${esc(t('translation'))}</h2><p class="translation">${esc(o.result.translation)}</p>` : ''}
-      <h2>${esc(t('plain'))}</h2><p class="plain">${esc(o.result.plain)}</p>
+      ${o.result.translation ? `<h2>${esc(t('translation'))}</h2><p class="translation" lang="${targetLang()}">${esc(o.result.translation)}</p>` : ''}
+      <h2>${esc(t('plain'))}</h2><p class="plain" lang="${targetLang()}">${esc(o.result.plain)}</p>
       ${o.result.terms.length
-        ? `<h2>${esc(t('terms'))}</h2><dl class="terms">${o.result.terms.map((x) => `<dt>${esc(x.term)}</dt><dd>${esc(x.meaning)}</dd>`).join('')}</dl>`
+        ? `<h2>${esc(t('terms'))}</h2><dl class="terms" lang="${targetLang()}">${o.result.terms.map((x) => `<dt>${esc(x.term)}</dt><dd>${esc(x.meaning)}</dd>`).join('')}</dl>`
         : ''}
       ${originalBlock(input)}
       <div class="actions"><button class="secondary" id="copy">${esc(t('copy'))}</button></div>
@@ -309,13 +308,15 @@ async function run(input: ExplainInput, mode: RunMode) {
 
 async function fromPending(req: PendingRequest) {
   if (view !== 'main') { view = 'main'; render(); }
-  if (req.kind === 'error') return renderMessage(t('errorTitle'), t('errorCapture'));
+  if (req.kind === 'error') { debug.lastError = req.detail; return renderMessage(t('errorTitle'), t('errorCapture')); }
   if (req.kind === 'text') {
     const ta = document.getElementById('text') as HTMLTextAreaElement | null;
     if (ta) ta.value = req.text;
     if (!req.text.trim()) return renderMessage(t('errorTitle'), t('errorNoText'));
     return handle({ kind: 'text', text: req.text.trim(), pageTitle: req.pageTitle });
   }
+  const ta = document.getElementById('text') as HTMLTextAreaElement | null;
+  if (ta) ta.value = '';
   const base64 = req.dataUrl.split(',')[1] ?? '';
   return handle({ kind: 'image', base64, mimeType: 'image/jpeg', pageTitle: req.pageTitle });
 }
@@ -349,10 +350,10 @@ function bind() {
   document.getElementById('text')?.addEventListener('keydown', (e) => {
     if ((e as KeyboardEvent).key === 'Enter' && ((e as KeyboardEvent).metaKey || (e as KeyboardEvent).ctrlKey)) document.getElementById('go')?.click();
   });
-  document.getElementById('area')?.addEventListener('click', () => chrome.runtime.sendMessage({ type: 'select-area' }));
   document.getElementById('file')?.addEventListener('change', async (e) => {
     const f = (e.target as HTMLInputElement).files?.[0];
     if (!f) return;
+    (document.getElementById('text') as HTMLTextAreaElement).value = '';
     const base64 = await fileToJpegBase64(f, cfg.maxImagePx);
     void handle({ kind: 'image', base64, mimeType: 'image/jpeg' });
   });

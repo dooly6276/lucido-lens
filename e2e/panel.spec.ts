@@ -184,3 +184,25 @@ test('Korean target: Nano (English) + on-device Translator chain stays on the de
   expect(ai.n).toBe(0);
   await page.screenshot({ path: `${SHOTS}/result-chain-ko.png`, fullPage: true });
 });
+
+import { selectAreaOnPage } from '../src/lib/area';
+test('area selection overlay returns the dragged rectangle and removes itself', async ({ page }) => {
+  await page.setContent('<html><body style="margin:0;height:2000px;background:#eee"><h1>Seite</h1></body></html>');
+  const result = page.evaluate(selectAreaOnPage);
+  await page.waitForSelector('#__lucido_lens_overlay__');
+  await page.mouse.move(40, 50);
+  await page.mouse.down();
+  await page.mouse.move(200, 120, { steps: 5 });
+  await page.mouse.up();
+  const r = await result;
+  expect(r).toEqual({ rect: { x: 40, y: 50, w: 160, h: 70 }, dpr: 1 });
+  expect(await page.$('#__lucido_lens_overlay__')).toBeNull();
+});
+
+test('area selection: Escape cancels', async ({ page }) => {
+  await page.setContent('<html><body><p>x</p></body></html>');
+  const result = page.evaluate(selectAreaOnPage);
+  await page.waitForSelector('#__lucido_lens_overlay__');
+  await page.keyboard.press('Escape');
+  expect(await result).toBeNull();
+});

@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "e2e": "playwright test",
-    "icons": "node scripts/icons.mjs"
+    "icons": "node scripts/icons.mjs",
+    "zip": "npm run build && cd dist && zip -qr ../lucido-lens-chrome.zip . && cd .. && echo lucido-lens-chrome.zip"
   },
   "dependencies": {
     "firebase": "13.4.0"

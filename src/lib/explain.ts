@@ -83,7 +83,7 @@ export function buildPrompt(input: ExplainInput, target: string): string {
     `You help people understand ${what}, which they found on a web page${input.pageTitle ? ` titled "${input.pageTitle.slice(0, 120)}"` : ''}.`,
     `Answer only in ${lang}. Return JSON with these fields:`,
     `- detectedLanguage: the language of the original, as an English name.`,
-    `- translation: a faithful ${lang} translation of the original. If the original is already in ${lang}, repeat it unchanged.`,
+    `- translation: the full original translated into ${lang}, written in ${lang}. Do not copy the original language.`,
     `- plain: 2 to 4 short sentences in plain ${lang} that explain what it means and what the reader may need to do, for someone without background knowledge.`,
     `- terms: up to 5 difficult words, names or abbreviations from the original, each with a one-line ${lang} meaning. Use an empty list if there are none.`,
     input.kind === 'image' ? 'If the image has no readable text, describe it briefly in "plain" and leave translation empty.' : '',
@@ -191,14 +191,13 @@ export async function downloadDeviceModel(target: string, chain: boolean, onProg
   if (!api) throw new Error('Prompt API not available');
   const monitor = (m: EventTarget) =>
     m.addEventListener('downloadprogress', (e) => onProgress((e as unknown as { loaded: number }).loaded));
-  const session = (await api.create({ ...onDeviceCreateOptions(chain ? 'en' : target, false), monitor })) as {
-    destroy?: () => void;
-  };
+  // Start both downloads in the same click: Chrome requires user activation for create(),
+  // and the activation can expire while the first download is awaited.
+  const lm = api.create({ ...onDeviceCreateOptions(chain ? 'en' : target, false), monitor }) as Promise<{ destroy?: () => void }>;
+  const tr = chain ? translatorApi()?.create({ sourceLanguage: 'en', targetLanguage: target, monitor }) : undefined;
+  const [session, translator] = await Promise.all([lm, tr]);
   session.destroy?.();
-  if (chain) {
-    const tr = await translatorApi()?.create({ sourceLanguage: 'en', targetLanguage: target, monitor });
-    tr?.destroy?.();
-  }
+  translator?.destroy?.();
 }
 
 async function translateResult(r: ExplainResult, target: string): Promise<ExplainResult> {
@@ -275,12 +274,34 @@ export async function explain(
 
   const t0 = performance.now();
   const res = await model.generateContent(parts);
-  const ms = Math.round(performance.now() - t0);
   const source = res.response.inferenceSource ?? (mode === 'device' ? 'on_device' : 'in_cloud');
+  const result = parseResult(res.response.text());
+
+  // Gemini Nano sometimes copies the original into "translation" when it is asked for
+  // several things at once. Ask the same on-device model again with a translation-only prompt.
+  if (source === 'on_device' && input.kind === 'text' && target !== 'en' && looksCopied(result.translation, input.text)) {
+    const fix = getGenerativeModel(ai, {
+      mode: InferenceMode.ONLY_ON_DEVICE,
+      onDeviceParams: { createOptions: onDeviceCreateOptions(target, false) },
+    });
+    const again = await fix.generateContent(
+      `Translate the following text into ${languageName(target)}. Reply with the translation only.\n\n${input.text}`,
+    );
+    const text = again.response.text().trim();
+    if (text && !looksCopied(text, input.text)) result.translation = text;
+  }
   return {
-    result: parseResult(res.response.text()),
+    result,
     source,
     model: source === 'on_device' ? 'Gemini Nano' : cfg.cloudModel,
-    ms,
+    ms: Math.round(performance.now() - t0),
   };
+}
+
+/** True when a "translation" is just the original text again. */
+export function looksCopied(translation: string, original: string): boolean {
+  const norm = (x: string) => x.replace(/\s+/g, ' ').trim().toLowerCase();
+  const a = norm(translation), b = norm(original);
+  if (!a || !b) return false;
+  return a === b || (a.length > 20 && (b.includes(a) || a.includes(b)));
 }

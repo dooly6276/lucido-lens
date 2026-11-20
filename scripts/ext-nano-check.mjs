@@ -48,14 +48,27 @@ try {
   for (const target of targets) {
     await ev(`(async () => {
       const k = 'lucidoLensSettings';
-      await chrome.storage.local.set({ [k]: { target: ${JSON.stringify(target)}, policy: 'device-only', cloudAlwaysAllowed: false, uiLanguage: 'en' } });
+      await chrome.storage.local.set({ [k]: { target: ${JSON.stringify(target)}, policy: '${process.env.CLOUD ? 'ask' : 'device-only'}', cloudAlwaysAllowed: ${!!process.env.CLOUD}, uiLanguage: 'en' } });
       location.reload();
     })()`).catch(() => {});
     await sleep(1500);
     for (let i = 0; i < 40 && !(await ev('!!window.__lucido?.ready').catch(() => false)); i++) await sleep(500);
     const status = await ev(`({ device: window.__lucido.device, chain: window.__lucido.chain, label: document.getElementById('device-status')?.textContent })`);
     // Hand a request to the panel the same way the service worker does.
-    await ev(`chrome.storage.session.set({ lucidoPending: { id: String(Date.now()), kind: 'text', text: ${JSON.stringify(text)}, pageTitle: 'Mietvertrag' } })`);
+    // CLOUD=1 hides the Prompt API so the request must go to the cloud (consent remembered).
+    if (process.env.CLOUD) await ev('delete window.LanguageModel; true');
+    if (process.env.IMAGE) {
+      // A sign rendered on a canvas, handed over like a captured screen region.
+      await ev(`(async () => {
+        const c = document.createElement('canvas'); c.width = 560; c.height = 170;
+        const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 560, 170);
+        g.fillStyle = '#000'; g.font = 'bold 44px sans-serif'; g.fillText('Ausgang gesperrt', 30, 75);
+        g.font = '30px sans-serif'; g.fillText('Bitte Treppe B benutzen', 30, 130);
+        await chrome.storage.session.set({ lucidoPending: { id: String(Date.now()), kind: 'image', dataUrl: c.toDataURL('image/jpeg', 0.9), pageTitle: 'Bahnhof' } });
+      })()`);
+    } else {
+      await ev(`chrome.storage.session.set({ lucidoPending: { id: String(Date.now()), kind: 'text', text: ${JSON.stringify(text)}, pageTitle: 'Mietvertrag' } })`);
+    }
     let state;
     for (let i = 0; i < 240; i++) {
       await sleep(1000);
@@ -68,7 +81,7 @@ try {
     await send('Emulation.setDeviceMetricsOverride', { width: 400, height: 900, deviceScaleFactor: 2, mobile: false }, sessionId);
     const shot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true }, sessionId);
     mkdirSync('test-results/shots', { recursive: true });
-    writeFileSync(`test-results/shots/ext-nano-${target}.png`, Buffer.from(shot.data, 'base64'));
+    writeFileSync(`test-results/shots/ext-${process.env.CLOUD ? 'cloud' : 'nano'}-${process.env.IMAGE ? 'image-' : ''}${target}.png`, Buffer.from(shot.data, 'base64'));
     await ev(`window.__lucido.lastOutcome = undefined; window.__lucido.lastError = undefined;`);
   }
   writeFileSync('test-results/ext-nano-results.json', JSON.stringify(results, null, 1));

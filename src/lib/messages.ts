@@ -2,7 +2,7 @@
 export type PendingRequest =
   | { id: string; kind: 'text'; text: string; pageTitle?: string }
   | { id: string; kind: 'image'; dataUrl: string; pageTitle?: string }
-  | { id: string; kind: 'error'; error: 'capture' };
+  | { id: string; kind: 'error'; error: 'capture'; detail?: string };
 
 export const PENDING_KEY = 'lucidoPending';
 

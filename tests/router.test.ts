@@ -89,3 +89,12 @@ describe('image geometry', () => {
     expect(fitWithin(300, 200, 1024)).toEqual({ w: 300, h: 200 });
   });
 });
+
+import { looksCopied } from '../src/lib/explain';
+describe('looksCopied', () => {
+  it('detects a copied original', () => {
+    expect(looksCopied('Die Kündigungsfrist  beträgt drei Monate.', 'Die Kündigungsfrist beträgt drei Monate.')).toBe(true);
+    expect(looksCopied('解約予告期間は3か月です。', 'Die Kündigungsfrist beträgt drei Monate.')).toBe(false);
+    expect(looksCopied('', 'x')).toBe(false);
+  });
+});

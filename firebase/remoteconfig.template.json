@@ -1,0 +1,19 @@
+{
+  "parameters": {
+    "cloud_model": {
+      "defaultValue": { "value": "gemini-3.5-flash-lite" },
+      "description": "Gemini model used for cloud requests (ONLY_IN_CLOUD and PREFER_ON_DEVICE fallback)",
+      "valueType": "STRING"
+    },
+    "max_input_chars": {
+      "defaultValue": { "value": "6000" },
+      "description": "Longest selection sent to a model, in characters",
+      "valueType": "NUMBER"
+    },
+    "max_image_px": {
+      "defaultValue": { "value": "1024" },
+      "description": "Longest side of a captured image after downscaling",
+      "valueType": "NUMBER"
+    }
+  }
+}

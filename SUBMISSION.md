@@ -34,11 +34,14 @@ Chrome now ships Gemini Nano, and Firebase AI Logic can route one request to eit
 - **Firebase Remote Config** holds the cloud model name and input limits, with in-app defaults.
 - **Tests**: Vitest for the router (including "on-device only never reaches the cloud" for every device state), parsing and crop math. Playwright runs the panel headless with a fake Prompt API and Translator, counts requests to the Gemini endpoint (zero on every on-device path), and makes real text and image calls through Firebase AI Logic with App Check.
 
+Measured on a MacBook Pro with Chrome 158 (real Gemini Nano, headless Chrome driven over CDP): English text on device in about 3.5 to 15 s, Korean through the Nano plus Translator chain in 3.5 s, a captured sign image on device in 6.6 s, cloud answers in 2 to 8 s.
+
 ## Challenges we ran into
 - **A silent cloud fallback in on-device-only mode.** Reading the SDK source, we found that the Chrome adapter is only created when `window.LanguageModel` exists. In a browser without the Prompt API, a model created with `ONLY_ON_DEVICE` has no adapter and the request goes to the cloud. We added a guard that refuses on-device requests when the API is missing, plus a test that counts network requests.
 - **Language support.** Nano's availability depends on the declared input and output languages. Korean output is "unavailable" while English is "downloadable" or "available". This pushed us to build the Nano plus Translator chain rather than treat every non-English user as a cloud user.
 - **App Check in an extension.** reCAPTCHA cannot load in MV3 extension pages. We used a `CustomProvider` with the debug token flow for this build and documented the gap.
-- **Testing on-device AI headless.** Playwright's bundled Chromium only has an echo stub for the Prompt API, so the automated tests use a fake `LanguageModel` while still running the real Firebase AI Logic SDK code paths.
+- **Testing on-device AI without a window.** Playwright's bundled Chromium only has an echo stub for the Prompt API. We kept fast tests on a fake `LanguageModel`, and added scripts that start real Google Chrome in headless mode with its own profile, load the extension over a CDP pipe, and run real Gemini Nano requests, including area capture with simulated mouse drags.
+- **Nano copying instead of translating.** Asked for a JSON object with several fields, Nano sometimes copies the original text into the translation field for Japanese. The app detects this and asks Nano again with a translation-only prompt, still on device.
 
 ## Accomplishments that we're proud of
 - The privacy promise is enforced in code and tested, not only written in a settings page.
