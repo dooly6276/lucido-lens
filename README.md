@@ -1,14 +1,21 @@
-# Lucido Lens for Chrome
+# Lucido Lens
 
-Translate and explain any text or any part of a web page in your own language, with on-device Gemini Nano first and cloud Gemini only when you allow it.
+Translate and explain text, images and parts of a web page in your own language, with an on-device model first and cloud Gemini only when you allow it.
 
-Built for the #BuildHybridAI 2026 hackathon with **Firebase AI Logic hybrid inference** (Chrome + Gemini Nano), **Firebase App Check** and **Firebase Remote Config**.
+Built for the #BuildHybridAI 2026 hackathon with **Firebase AI Logic hybrid inference**, **Firebase App Check** and **Firebase Remote Config**, on two platforms that share one privacy router:
+
+| Platform | On-device model | Cloud model | Folder |
+|---|---|---|---|
+| Chrome extension | Gemini Nano (Chrome built-in AI) | Gemini through Firebase AI Logic (Web SDK) | `src/` |
+| iPhone and Mac app | Apple Foundation Models (Apple Intelligence) | Gemini through Firebase AI Logic (Apple SDK) | `apple/` |
 
 ## Why
 
 People read things they did not write and do not fully understand: a lease clause in German, a hospital portal in English, a tax notice, a scanned form on a government site, a screenshot of an error. Copying that into a chatbot sends private content to a server. Lucido Lens keeps it on the device by default and tells you plainly when a request would leave the device, and why.
 
-## What it does
+## Chrome extension
+
+### What it does
 
 - **Right-click selected text** and choose *Translate and explain*. The side panel shows a translation, a short plain-language explanation, and the key terms.
 - **Right-click an image**, or press **Alt+Shift+L** and drag over any part of the page (a chart, a scanned letter, text inside a picture). The region is cropped locally and explained the same way.
@@ -21,7 +28,7 @@ People read things they did not write and do not fully understand: a lease claus
 - **On-device chain for languages Nano does not output yet.** Chrome's Gemini Nano currently answers in a few languages (our probe: English yes, Korean no). For those targets Lucido Lens asks Nano in English and converts the answer with Chrome's on-device Translator API, so a Korean user still gets a private, on-device answer. The panel labels it *Gemini Nano + Chrome Translator*.
 - UI in English and Korean. Explanations in 11 languages.
 
-## Hybrid flow
+### Hybrid flow
 
 ```mermaid
 flowchart TD
@@ -45,7 +52,7 @@ flowchart TD
 
 Text version: the service worker only collects the input. The side panel asks Chrome's Prompt API (`LanguageModel.availability`) whether Nano can serve this exact request (target language, image or not). The pure function `decideRoute` (`src/lib/router.ts`) turns *privacy mode + device status + remembered consent* into one of: device, SDK auto, cloud, ask, download, blocked. Only then is a Firebase AI Logic model created with the matching `InferenceMode`.
 
-## How it uses Firebase
+### How it uses Firebase
 
 | Product | Use |
 |---|---|
@@ -53,7 +60,7 @@ Text version: the service worker only collects the input. The side panel asks Ch
 | Firebase App Check | Initialized before any AI call. Extension pages cannot load reCAPTCHA (MV3 forbids remote code), so the extension uses a `CustomProvider` plus a registered **debug token** for development and judging builds. The web build can use `ReCaptchaV3Provider` with `VITE_RECAPTCHA_SITE_KEY`. |
 | Firebase Remote Config | `cloud_model`, `max_input_chars`, `max_image_px`, with in-app defaults, so the cloud model can change without a new extension release. |
 
-## Install (judges)
+### Install (judges)
 
 Requirements: Google Chrome 138 or later on desktop. For on-device inference Chrome needs to support Gemini Nano on your hardware (see [Chrome's built-in AI requirements](https://developer.chrome.com/docs/ai/get-started)).
 
@@ -65,7 +72,7 @@ Requirements: Google Chrome 138 or later on desktop. For on-device inference Chr
 
 The judging build includes an App Check debug token registered in the project, so cloud requests work without extra setup.
 
-## Build
+### Build
 
 ```bash
 npm install
@@ -78,7 +85,7 @@ npm run e2e                  # headless browser tests of the panel
 
 `.env.local` is ignored by git. Firebase web config values are not secrets, but keeping them in an env file lets anyone build against their own project. Your own project needs: a web app, Firebase AI Logic with the Gemini Developer API provider, and a debug token under App Check > Apps > Manage debug tokens.
 
-## Project structure
+### Project structure
 
 ```
 src/background.ts      Service worker: context menus, Alt+Shift+L, area selection overlay, capture and crop
@@ -94,7 +101,7 @@ e2e/                   Playwright tests (headless)
 
 Permissions are kept small: no `<all_urls>` host permission and no content script on every page. The page is touched only after the user picks a menu item or presses the shortcut (`activeTab`).
 
-## Testing
+### Testing
 
 - `npm run test`: router decisions for every privacy mode and device state (device-only never reaches the cloud), JSON parsing, crop math, copied-translation detection.
 - `npm run e2e`: the panel runs as a web page in headless Chromium. A fake `window.LanguageModel` and `Translator` stand in for Gemini Nano (Playwright's Chromium only has an echo stub). The tests check that on-device paths make **zero** requests to the Gemini endpoint, that *Ask* shows consent and *Cancel* sends nothing, that the Korean chain stays on device, that the area overlay returns the dragged rectangle, and they make **real** cloud calls (text and image) through Firebase AI Logic with an App Check token. Set `SKIP_CLOUD=1` to skip the network tests.
@@ -114,18 +121,105 @@ Results on a MacBook Pro (Apple M5 Pro), Google Chrome 158, 2026-11-20:
 | Area capture of a sign, on device | Gemini Nano multimodal, 6.6 s ("Exit blocked. Please use staircase B.") |
 | Text and image, cloud | gemini-3.5-flash-lite through Firebase AI Logic, 2 to 8 s |
 
+## iPhone and Mac app
+
+The same idea as a native app for iOS and macOS, built with the Firebase AI Logic Apple SDK and its hybrid model session: Apple's on-device Foundation Models first, Gemini in the cloud second.
+
+### What it does
+
+- **Paste text, choose a photo, or drop an image** (a letter, a sign, a form, a screenshot). The answer has the same parts as the extension: translation, plain-language explanation, key terms, and where it ran.
+- **Images never leave the device.** Apple's on-device model takes text only, so the app reads the image with the Vision framework on the device first. If a request then needs the cloud, only the recognized text is sent, and the consent card says so.
+- **Mac Services menu.** Select text in any Mac app and choose *Services > Translate and explain with Lucido Lens*, the Mac counterpart of the extension's right-click menu.
+- **The same three privacy modes** and the same consent card (reason, number of characters, *Use cloud once*, *Always allow*, *Cancel*).
+- The consent card names the real reason the device could not answer: Apple Intelligence is off, the model is still downloading, the language is not supported, the text is longer than the model's context (for example *11,993 of 8,192 tokens*), or Apple's on-device safety rules declined it.
+- UI in English and Korean. Explanations in the same 11 languages.
+
+### Hybrid flow
+
+`decideRoute` (`apple/LucidoLens/Router.swift`) is a Swift port of the extension's router with the same cases and tests. Its input comes from Apple's own checks for this exact request:
+
+- `SystemLanguageModel.availability` (device not eligible, Apple Intelligence off, model not ready),
+- `supportedLanguages` for the answer language,
+- `tokenCount(for:)` of prompt + instructions + schema + expected answer against `contextSize`.
+
+The route then picks the Firebase AI Logic provider:
+
+| Route | Provider |
+|---|---|
+| device | `.systemModel(guardrails: .permissiveContentTransformations)` |
+| cloud (after consent, or always allowed) | `.geminiModel(name: cloud_model)` |
+| hybrid (mode *Use the cloud when needed*) | `.hybridModel(primary: .systemModel(...), secondary: .geminiModel(...))` |
+
+If the device run fails or Apple's safety rules decline the text, the request is routed again as a device failure: *On-device only* blocks it, *Ask* shows the consent card with that reason, *Use the cloud when needed* goes to Gemini.
+
+### How it uses Firebase
+
+| Product | Use |
+|---|---|
+| Firebase AI Logic (Apple SDK, Gemini Developer API backend) | `ai.generativeModelSession(model:instructions:)` with the providers above. One `@Generable` Swift struct (`Explanation`) is the schema on both sides: guided generation on device, `responseSchema` in the cloud. `response.rawResponse.modelVersion` tells which side answered and drives the source label. `ResponseGenerationOptions.hybrid(gemini:foundationModels:)` sets temperature and output length for each side. |
+| Firebase App Check | `AppCheckDebugProviderFactory` is set before `FirebaseApp.configure()`. The debug token comes from an untracked `Local.xcconfig` and is registered in the project. |
+| Firebase Remote Config | Same keys as the extension (`cloud_model`, `max_input_chars`) with in-app defaults and a 2.5 s fetch timeout. On macOS, Firebase Installations needs a keychain access group (a signed provisioning profile), so a local Mac build without one uses the defaults. |
+
+### Requirements
+
+- Xcode 26.4 or later (built with Xcode 27.2).
+- iOS 26.4 or macOS 26.4 or later.
+- For on-device answers: an Apple Intelligence device (iPhone 15 Pro or later, a Mac with Apple silicon) with Apple Intelligence turned on. The iOS Simulator on such a Mac also runs the on-device model. Without it, the app works in the cloud after consent.
+
+### Build and run
+
+```bash
+brew install xcodegen
+cd apple
+xcodegen generate
+open LucidoLens.xcodeproj    # choose your team under Signing, then Run on "My Mac" or a simulator
+```
+
+Optional `apple/Local.xcconfig` (ignored by git): `APPCHECK_DEBUG_TOKEN = <your registered debug token>`. Without it the App Check debug provider prints a new token in the Xcode console; register it under App Check > Apps > Manage debug tokens.
+
+### Testing
+
+- **Unit tests** (`apple/LucidoLensTests`, Swift Testing, `xcodebuild test` on macOS): the router for every privacy mode and device state (device-only never reaches the cloud), the declined-by-safety path, term filtering, and joining OCR lines.
+- **Self-test against the real models.** Launch the app with `-selftest` and it prints one JSON line per check and quits: device status, German clause on device, in the cloud and through the hybrid session, a medical note, a billing notice, an insurance denial, a text longer than the context, and OCR. `-selftest-image -` reads an image from stdin (the app is sandboxed). Signs in four scripts are in `demo/`.
+- **Demo arguments** for screenshots and the video: `-demo-text`, `-demo-image`, `-demo-policy device-only|ask|auto`, `-demo-target ko`, `-demo-run`, `-demo-settings`. `scripts/apple-shot.sh` launches the Mac app in the background with them and captures its window.
+
+Results on a MacBook Pro (Apple M5 Pro, macOS 27.2) and the iOS Simulator (iPhone 18 Pro, iOS 27.2), 2026-11-22:
+
+| Check | Result |
+|---|---|
+| German lease clause to Korean, on device | Apple Foundation Models, 4.7 to 6.1 s |
+| Same, cloud | gemini-3.5-flash-lite, 2.2 to 2.8 s |
+| Same, hybrid session, English | answered on device |
+| English medical note, billing notice | on device (with the permissive content-transformation guardrails) |
+| English insurance denial | declined on device by Apple's safety rules; *Ask* shows the consent card with that reason, the hybrid session answers from Gemini |
+| 120 copies of the clause | 11,993 tokens against a context of 8,192; asks before using the cloud |
+| OCR of signs in Japanese, German, Korean, Chinese | correct text, 0.2 to 0.4 s per image on the Mac after the first run, 1 to 2 s in the simulator |
+
+### Project structure
+
+```
+apple/project.yml               XcodeGen spec (one multiplatform target for iOS and macOS)
+apple/LucidoLens/Router.swift   Privacy router (pure, unit tested), same cases as src/lib/router.ts
+apple/LucidoLens/Explainer.swift  @Generable schema, instructions, device checks, Firebase AI Logic sessions
+apple/LucidoLens/OCR.swift      Vision text recognition with per-script passes
+apple/LucidoLens/LensModel.swift  Request flow: read image, check device, route, run, consent
+apple/LucidoLens/Firebase.swift App Check, AI Logic, Remote Config
+apple/LucidoLens/ContentView.swift, ResultViews.swift  SwiftUI screens
+apple/LucidoLens/Strings.swift  English and Korean UI strings
+```
+
 ## Built during the hackathon, and prior work
 
 Everything in this repository was written from scratch during the hackathon submission period; the repository starts on 2026-11-20 and the git history shows all work. It does not include code from other projects.
 
-The idea comes from our existing mobile app **Lucido** (scan and screen translation, built by the same team), whose rule is that photos and documents stay on the device. Lucido Lens is a new Chrome extension that brings that rule to the browser with Firebase AI Logic hybrid inference. No Lucido source code is reused.
+The idea comes from our existing mobile app **Lucido** (scan and screen translation, built by the same team), whose rule is that photos and documents stay on the device. Lucido Lens is a new Chrome extension and a new iPhone and Mac app that bring that rule to the browser and the desktop with Firebase AI Logic hybrid inference. No Lucido source code is reused.
 
-Third-party code: the Firebase JS SDK (Apache-2.0). Build and test tools: Vite, esbuild, TypeScript, Vitest, Playwright (all MIT or Apache-2.0).
+Third-party code: the Firebase JS SDK and the Firebase Apple SDK (Apache-2.0). Build and test tools: Vite, esbuild, TypeScript, Vitest, Playwright, XcodeGen (all MIT or Apache-2.0).
 
 ## Privacy
 
-- Lucido Lens has no server and stores no content. Settings (privacy mode, language, remembered consent) are kept in `chrome.storage.local`.
-- On-device requests never leave the browser.
+- Lucido Lens has no server and stores no content. Settings (privacy mode, language, remembered consent) are kept in `chrome.storage.local` in the extension and in `UserDefaults` in the app.
+- On-device requests never leave the browser or the device. Images never leave the device in the app; only text read from them can be sent, with consent.
 - Cloud requests go to the Gemini Developer API through Firebase AI Logic only after the privacy mode or the user's consent allows it. Google's terms for the Gemini API apply to those requests.
 
 ## License

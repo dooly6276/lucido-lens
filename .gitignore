@@ -10,3 +10,8 @@ playwright-report/
 .nano-profile/
 .nano-chrome-profile/
 .copy-guard.json
+apple/Local.xcconfig
+apple/.spm/
+apple/build/
+apple/*.xcodeproj/xcuserdata/
+apple/*.xcodeproj/project.xcworkspace/xcuserdata/

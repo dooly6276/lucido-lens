@@ -1,5 +1,24 @@
 # Demo video plan (under 3:00)
 
+Draft. The owner reviews both apps before anything is recorded; scenes and wording will change after that review.
+
+## Proposed outline with the iPhone and Mac app (draft)
+
+The Chrome plan below was written before the app existed. With two clients, the scenes have to be shorter. Proposed split, about 1:30 Chrome and 1:10 app:
+
+| Time | Scene | Voice-over idea |
+|---|---|---|
+| 0:00 to 0:12 | Problem: a German contract paragraph, cursor over it. | Same opening as below. |
+| 0:12 to 0:40 | Chrome: right-click, on-device result with the green label. | Gemini Nano in Chrome through Firebase AI Logic. |
+| 0:40 to 1:00 | Chrome: Alt+Shift+L over a sign; Korean target with *Gemini Nano + Chrome Translator*. | Images and languages Nano cannot output, still on device. |
+| 1:00 to 1:30 | Chrome: consent card, *Use cloud once*, blue cloud label. | Cloud only after a yes, with the reason and the size of what is sent. |
+| 1:30 to 1:55 | Mac: select text in another app, *Services > Translate and explain with Lucido Lens*. Result with *Apple Foundation Models*. Drop a Japanese sign photo: read on device, answered on device. | Same product on the Mac: Apple's on-device model first, through the Firebase AI Logic hybrid session. The image never leaves the Mac. |
+| 1:55 to 2:20 | iPhone (simulator or device): an insurance denial. Card: *declined under Apple's safety rules*. *Use cloud once*, Gemini answers. | When Apple's model declines or the text is too long, the app says exactly why before anything is sent. |
+| 2:20 to 2:45 | Code: `decideRoute` in TypeScript and Swift side by side, then `.hybridModel(primary: .systemModel, secondary: .geminiModel)`. | One privacy router, two platforms, tested. |
+| 2:45 to 3:00 | Both apps on screen, title card "Lucido Lens". | Closing line. |
+
+## Chrome-only plan (first draft)
+
 Format: screen recording of Chrome with the side panel open, voice-over in English (Korean subtitles optional). 1920x1080, browser zoom 110% so panel text is readable. Hide bookmarks bar and other extensions.
 
 Prepare before recording:

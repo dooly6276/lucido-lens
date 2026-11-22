@@ -1,0 +1,582 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		043083E80B8D53EBF0830D82 /* SelfTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 114A22AA450D0A97E7A98C11 /* SelfTest.swift */; };
+		05369A4B239E4F2E84B63C9A /* Explainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86D76F06A55B3AC3EB47D1A3 /* Explainer.swift */; };
+		0758CBF4DF3D7514F713B4B2 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 20C6DF8902F1BA157FE2B627 /* Assets.xcassets */; };
+		127C0ACDFE17ACDAB9A0C38D /* ServicesMenu.strings in Resources */ = {isa = PBXBuildFile; fileRef = F4031564C21602E8E216C11E /* ServicesMenu.strings */; };
+		1D3E10CC2BEB26FD0AC16E15 /* FirebaseAppCheck in Frameworks */ = {isa = PBXBuildFile; productRef = 13FD9418DFF010164A406E43 /* FirebaseAppCheck */; };
+		4FB29FCFF0D68BBCA9F860B5 /* Router.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80FCDFA6957410815EDE86CA /* Router.swift */; };
+		5FFB3D1E42030A0D104E9585 /* OCR.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66F5E1FA226FFD981781FAB5 /* OCR.swift */; };
+		60FFB83D6A6E6F070EFD75D7 /* FirebaseAILogic in Frameworks */ = {isa = PBXBuildFile; productRef = F153DC08AFE029363C1D396B /* FirebaseAILogic */; };
+		6EDB6C36C1721398FA38CFFB /* RouterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C81DF664EA1D73F2101BF8D /* RouterTests.swift */; };
+		86FF3807FF009F4FA381DF78 /* FirebaseRemoteConfig in Frameworks */ = {isa = PBXBuildFile; productRef = D4813DBFF03714E394DFD647 /* FirebaseRemoteConfig */; };
+		875931025E67026DFECF0AE0 /* ResultViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1026D6188E24400C6F526C0B /* ResultViews.swift */; };
+		93453565589B73148CB49F63 /* Firebase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 015F26B92A061EE9544B9E08 /* Firebase.swift */; };
+		A2BCA7A3771B74524E1374A6 /* Demo.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB26361C50C83588C83465BD /* Demo.swift */; };
+		B117FAEA78A40B291C68C896 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1BEBDC0531CDAB6297A1C5 /* App.swift */; };
+		DAF5A5D791E26BAEF1875ECE /* LensModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4829DF3CC772556CA2F5F9B /* LensModel.swift */; };
+		E98F2A242DAFB72E595F25C9 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CD09C5980D8EAAE822EA2B2 /* ContentView.swift */; };
+		F3EE5D7B3BD47362BED73057 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = B26865793D4B2BD04149990C /* GoogleService-Info.plist */; };
+		F92D4A16FE96C8BD0FA6FF24 /* Strings.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB047C849B04DF7DA5D1A299 /* Strings.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		9F876F5472C3548545D81720 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A33AF66F12291EBF84E47767 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 06C96EC54E59635123B6B97B;
+			remoteInfo = LucidoLens;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		015F26B92A061EE9544B9E08 /* Firebase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Firebase.swift; sourceTree = "<group>"; };
+		1026D6188E24400C6F526C0B /* ResultViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResultViews.swift; sourceTree = "<group>"; };
+		114A22AA450D0A97E7A98C11 /* SelfTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelfTest.swift; sourceTree = "<group>"; };
+		1C81DF664EA1D73F2101BF8D /* RouterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouterTests.swift; sourceTree = "<group>"; };
+		20C6DF8902F1BA157FE2B627 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		46390DB6EDCCFE52A95D2FF4 /* LucidoLens.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = LucidoLens.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		52BCEFCF3787B748BBA26EA8 /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = ko.lproj/ServicesMenu.strings; sourceTree = "<group>"; };
+		66F5E1FA226FFD981781FAB5 /* OCR.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OCR.swift; sourceTree = "<group>"; };
+		80FCDFA6957410815EDE86CA /* Router.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Router.swift; sourceTree = "<group>"; };
+		86D76F06A55B3AC3EB47D1A3 /* Explainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Explainer.swift; sourceTree = "<group>"; };
+		9CD09C5980D8EAAE822EA2B2 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		B161C701C5814DF8AD1F71C1 /* LucidoLensTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = LucidoLensTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		B26865793D4B2BD04149990C /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
+		B3B3B19C700FC3567925091E /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/ServicesMenu.strings; sourceTree = "<group>"; };
+		DB047C849B04DF7DA5D1A299 /* Strings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Strings.swift; sourceTree = "<group>"; };
+		E4829DF3CC772556CA2F5F9B /* LensModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LensModel.swift; sourceTree = "<group>"; };
+		FA1BEBDC0531CDAB6297A1C5 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
+		FB26361C50C83588C83465BD /* Demo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Demo.swift; sourceTree = "<group>"; };
+		"TEMP_D00196F4-7F51-4978-84F9-B2E7A94FC998" /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		E3DB9C4FDFC87C1AD34C79B1 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				60FFB83D6A6E6F070EFD75D7 /* FirebaseAILogic in Frameworks */,
+				1D3E10CC2BEB26FD0AC16E15 /* FirebaseAppCheck in Frameworks */,
+				86FF3807FF009F4FA381DF78 /* FirebaseRemoteConfig in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		978923E337243A1C5225790B = {
+			isa = PBXGroup;
+			children = (
+				DB438DDFF7AC6CB51C514126 /* LucidoLens */,
+				C92C6BDDF09096CD712A47A0 /* LucidoLensTests */,
+				AB404A08F696AB7A5450135D /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		AB404A08F696AB7A5450135D /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				46390DB6EDCCFE52A95D2FF4 /* LucidoLens.app */,
+				B161C701C5814DF8AD1F71C1 /* LucidoLensTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		C92C6BDDF09096CD712A47A0 /* LucidoLensTests */ = {
+			isa = PBXGroup;
+			children = (
+				1C81DF664EA1D73F2101BF8D /* RouterTests.swift */,
+			);
+			path = LucidoLensTests;
+			sourceTree = "<group>";
+		};
+		DB438DDFF7AC6CB51C514126 /* LucidoLens */ = {
+			isa = PBXGroup;
+			children = (
+				FA1BEBDC0531CDAB6297A1C5 /* App.swift */,
+				20C6DF8902F1BA157FE2B627 /* Assets.xcassets */,
+				9CD09C5980D8EAAE822EA2B2 /* ContentView.swift */,
+				FB26361C50C83588C83465BD /* Demo.swift */,
+				86D76F06A55B3AC3EB47D1A3 /* Explainer.swift */,
+				015F26B92A061EE9544B9E08 /* Firebase.swift */,
+				B26865793D4B2BD04149990C /* GoogleService-Info.plist */,
+				E4829DF3CC772556CA2F5F9B /* LensModel.swift */,
+				66F5E1FA226FFD981781FAB5 /* OCR.swift */,
+				1026D6188E24400C6F526C0B /* ResultViews.swift */,
+				80FCDFA6957410815EDE86CA /* Router.swift */,
+				114A22AA450D0A97E7A98C11 /* SelfTest.swift */,
+				DB047C849B04DF7DA5D1A299 /* Strings.swift */,
+				F4031564C21602E8E216C11E /* ServicesMenu.strings */,
+			);
+			path = LucidoLens;
+			sourceTree = "<group>";
+		};
+		"TEMP_0AC582DA-1B8E-4B11-83D7-9C480D24AFDC" /* apple */ = {
+			isa = PBXGroup;
+			children = (
+				"TEMP_D00196F4-7F51-4978-84F9-B2E7A94FC998" /* Config.xcconfig */,
+			);
+			path = apple;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		06C96EC54E59635123B6B97B /* LucidoLens */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 784A6A2B7690AD8786202E8F /* Build configuration list for PBXNativeTarget "LucidoLens" */;
+			buildPhases = (
+				95BA09E96C9CD5076ADFA9BF /* Sources */,
+				6C03814D732892B837C51B27 /* Resources */,
+				E3DB9C4FDFC87C1AD34C79B1 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = LucidoLens;
+			packageProductDependencies = (
+				F153DC08AFE029363C1D396B /* FirebaseAILogic */,
+				13FD9418DFF010164A406E43 /* FirebaseAppCheck */,
+				D4813DBFF03714E394DFD647 /* FirebaseRemoteConfig */,
+			);
+			productName = LucidoLens;
+			productReference = 46390DB6EDCCFE52A95D2FF4 /* LucidoLens.app */;
+			productType = "com.apple.product-type.application";
+		};
+		262E0ED069CA5C790D882F51 /* LucidoLensTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E77C0322ADCAD81E3A1A38B1 /* Build configuration list for PBXNativeTarget "LucidoLensTests" */;
+			buildPhases = (
+				8F86F47AFC9AF6C5822D50BD /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				D646F8DA4581A64FABFF6B7B /* PBXTargetDependency */,
+			);
+			name = LucidoLensTests;
+			packageProductDependencies = (
+			);
+			productName = LucidoLensTests;
+			productReference = B161C701C5814DF8AD1F71C1 /* LucidoLensTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A33AF66F12291EBF84E47767 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					06C96EC54E59635123B6B97B = {
+						DevelopmentTeam = CNK496Q9GP;
+						ProvisioningStyle = Automatic;
+					};
+					262E0ED069CA5C790D882F51 = {
+						DevelopmentTeam = CNK496Q9GP;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 27D8A8F037010D354FD40016 /* Build configuration list for PBXProject "LucidoLens" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+				ko,
+			);
+			mainGroup = 978923E337243A1C5225790B;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				C77A5A9E9F4F3727A6F84A4D /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = AB404A08F696AB7A5450135D /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				06C96EC54E59635123B6B97B /* LucidoLens */,
+				262E0ED069CA5C790D882F51 /* LucidoLensTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		6C03814D732892B837C51B27 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0758CBF4DF3D7514F713B4B2 /* Assets.xcassets in Resources */,
+				F3EE5D7B3BD47362BED73057 /* GoogleService-Info.plist in Resources */,
+				127C0ACDFE17ACDAB9A0C38D /* ServicesMenu.strings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		8F86F47AFC9AF6C5822D50BD /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6EDB6C36C1721398FA38CFFB /* RouterTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		95BA09E96C9CD5076ADFA9BF /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B117FAEA78A40B291C68C896 /* App.swift in Sources */,
+				E98F2A242DAFB72E595F25C9 /* ContentView.swift in Sources */,
+				A2BCA7A3771B74524E1374A6 /* Demo.swift in Sources */,
+				05369A4B239E4F2E84B63C9A /* Explainer.swift in Sources */,
+				93453565589B73148CB49F63 /* Firebase.swift in Sources */,
+				DAF5A5D791E26BAEF1875ECE /* LensModel.swift in Sources */,
+				5FFB3D1E42030A0D104E9585 /* OCR.swift in Sources */,
+				875931025E67026DFECF0AE0 /* ResultViews.swift in Sources */,
+				4FB29FCFF0D68BBCA9F860B5 /* Router.swift in Sources */,
+				043083E80B8D53EBF0830D82 /* SelfTest.swift in Sources */,
+				F92D4A16FE96C8BD0FA6FF24 /* Strings.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		D646F8DA4581A64FABFF6B7B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 06C96EC54E59635123B6B97B /* LucidoLens */;
+			targetProxy = 9F876F5472C3548545D81720 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin PBXVariantGroup section */
+		F4031564C21602E8E216C11E /* ServicesMenu.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				B3B3B19C700FC3567925091E /* en */,
+				52BCEFCF3787B748BBA26EA8 /* ko */,
+			);
+			name = ServicesMenu.strings;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
+
+/* Begin XCBuildConfiguration section */
+		0448E50FF115FBD3743D44FE /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.toolnjoy.LucidoLensTests;
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = macosx;
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				TARGETED_DEVICE_FAMILY = "";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Lucido Lens.app/Contents/MacOS/Lucido Lens";
+			};
+			name = Debug;
+		};
+		2D8E315B1C5B97C9BA8E63CA /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = "TEMP_D00196F4-7F51-4978-84F9-B2E7A94FC998" /* Config.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = LucidoLens/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Lucido Lens";
+				INFOPLIST_KEY_CFBundleLocalizations = "en ko";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Lucido Lens reads text from the camera on this device to translate and explain it.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Lucido Lens reads text from a photo you choose to translate and explain it.";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.toolnjoy.lucidolens.hybrid;
+				PRODUCT_NAME = "Lucido Lens";
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		346C2F331F89933D0C36CD4E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = CNK496Q9GP;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.4;
+				MACOSX_DEPLOYMENT_TARGET = 26.4;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		51A7CCF3819D518B9AA401C8 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = CNK496Q9GP;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.4;
+				MACOSX_DEPLOYMENT_TARGET = 26.4;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		D7C840A9F8DFDC2E69631EF9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.toolnjoy.LucidoLensTests;
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = macosx;
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				TARGETED_DEVICE_FAMILY = "";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Lucido Lens.app/Contents/MacOS/Lucido Lens";
+			};
+			name = Release;
+		};
+		E768D92C877EFCFBB9EA1758 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = "TEMP_D00196F4-7F51-4978-84F9-B2E7A94FC998" /* Config.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Debug.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = LucidoLens/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Lucido Lens";
+				INFOPLIST_KEY_CFBundleLocalizations = "en ko";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Lucido Lens reads text from the camera on this device to translate and explain it.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Lucido Lens reads text from a photo you choose to translate and explain it.";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.toolnjoy.lucidolens.hybrid;
+				PRODUCT_NAME = "Lucido Lens";
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		27D8A8F037010D354FD40016 /* Build configuration list for PBXProject "LucidoLens" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				51A7CCF3819D518B9AA401C8 /* Debug */,
+				346C2F331F89933D0C36CD4E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		784A6A2B7690AD8786202E8F /* Build configuration list for PBXNativeTarget "LucidoLens" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E768D92C877EFCFBB9EA1758 /* Debug */,
+				2D8E315B1C5B97C9BA8E63CA /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		E77C0322ADCAD81E3A1A38B1 /* Build configuration list for PBXNativeTarget "LucidoLensTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0448E50FF115FBD3743D44FE /* Debug */,
+				D7C840A9F8DFDC2E69631EF9 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		C77A5A9E9F4F3727A6F84A4D /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 12.13.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		13FD9418DFF010164A406E43 /* FirebaseAppCheck */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C77A5A9E9F4F3727A6F84A4D /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAppCheck;
+		};
+		D4813DBFF03714E394DFD647 /* FirebaseRemoteConfig */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C77A5A9E9F4F3727A6F84A4D /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseRemoteConfig;
+		};
+		F153DC08AFE029363C1D396B /* FirebaseAILogic */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C77A5A9E9F4F3727A6F84A4D /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAILogic;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = A33AF66F12291EBF84E47767 /* Project object */;
+}

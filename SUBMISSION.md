@@ -1,15 +1,17 @@
-# Devpost submission draft: Lucido Lens for Chrome
+# Devpost submission draft: Lucido Lens
+
+Draft. Not final until the owner has reviewed both apps; the video and some wording may change after that review.
 
 Fields follow the Devpost project form. Facts only; every claim below is checked against the code or a test in this repository. Items marked TODO need the real link or number before submitting.
 
 ## Project name
-Lucido Lens for Chrome
+Lucido Lens
 
 ## Elevator pitch (one line, 200 characters max)
-Right-click any text, image or screen area to get a translation and a plain explanation. Gemini Nano runs it on your device; the cloud is used only when you say yes.
+Translate and explain any text, photo or part of a page. Gemini Nano in Chrome and Apple's model on iPhone and Mac run it on device; Gemini in the cloud only when you say yes.
 
 ## Platform category
-Web / Chrome (Chrome extension)
+Web / Chrome (Chrome extension) and iOS / macOS (native app). One submission, two clients, one privacy router.
 
 ## Inspiration
 Our team makes Lucido, a mobile app for scanning and translating documents, built around one rule: photos and documents stay on the phone. In the browser the same people hit the same wall every day. A lease clause in German, a hospital portal in English, a tax notice, a scanned letter posted as an image. The quick fix is to paste it into a chatbot, which sends private content to a server without a second thought.
@@ -25,16 +27,21 @@ Chrome now ships Gemini Nano, and Firebase AI Logic can route one request to eit
   - **Ask before using the cloud** (default): when a request needs the cloud, a consent card says why (for example "On-device AI is not available for this language") and exactly what will be sent ("The selected text (55 characters) will be sent to Gemini through Firebase AI Logic"). Use once, always allow, or cancel.
   - **Use the cloud when needed**: Firebase AI Logic's `PREFER_ON_DEVICE` decides.
 - **An on-device chain for languages Nano cannot output yet.** In our tests Chrome's Nano reports English as available and Korean as unavailable. Instead of sending Korean users to the cloud, Lucido Lens asks Nano in English and converts the answer with Chrome's on-device Translator API. The answer is still private, and it is labeled *Gemini Nano + Chrome Translator*.
-- English and Korean UI.
+- **The same product on iPhone and Mac.** A SwiftUI app runs Apple's on-device Foundation Models first and Gemini second through the Firebase AI Logic Apple SDK. Paste text, choose a photo or drop an image; on the Mac, select text in any app and use *Services > Translate and explain with Lucido Lens*. Images are read on the device with Apple's Vision framework and never leave it; if a request needs the cloud, only the recognized text is sent, with consent.
+- The consent card names the exact reason the device could not answer: Apple Intelligence is off, the model is downloading, the language is not supported, the text is longer than the model's context (*11,993 of 8,192 tokens*), or Apple's on-device safety rules declined it.
+- English and Korean UI on both platforms.
 
 ## How we built it
 - **Chrome extension, Manifest V3**, TypeScript, Vite and esbuild. A service worker handles the context menu, the keyboard shortcut and area capture (`captureVisibleTab`, cropped and downscaled locally with `OffscreenCanvas`). The side panel holds the UI and all AI calls. Permissions are `contextMenus`, `sidePanel`, `storage`, `activeTab`, `scripting`; no host permissions and no content script on every page.
 - **Firebase AI Logic hybrid inference.** We do not hand every request to `PREFER_ON_DEVICE`. A small pure function, `decideRoute`, combines the privacy mode, the Prompt API's `LanguageModel.availability()` for this exact request (target language, text or image) and the user's saved consent. Its result picks the `InferenceMode`: `ONLY_ON_DEVICE`, `ONLY_IN_CLOUD` or `PREFER_ON_DEVICE`. The same JSON schema is passed to both sides (`responseConstraint` on device, `responseSchema` in the cloud), so one parser serves both. `response.inferenceSource` drives the label.
 - **Firebase App Check** is initialized before any AI call. MV3 extension pages cannot load the reCAPTCHA script, so the extension uses a `CustomProvider` with a registered debug token for development and judging; the web build of the same panel can use `ReCaptchaV3Provider`.
 - **Firebase Remote Config** holds the cloud model name and input limits, with in-app defaults.
+- **iPhone and Mac app**: SwiftUI, one multiplatform target. `decideRoute` is ported to Swift with the same cases and tests. Its inputs are Apple's checks for the exact request: `SystemLanguageModel.availability`, `supportedLanguages`, and `tokenCount(for:)` against `contextSize`. The route picks the Firebase AI Logic provider for `generativeModelSession`: `.systemModel`, `.geminiModel`, or `.hybridModel(primary:secondary:)`. One `@Generable` Swift struct is the schema on both sides (guided generation on device, `responseSchema` in the cloud), and `rawResponse.modelVersion` drives the source label. App Check uses the debug provider with a registered token; Remote Config shares the extension's keys.
 - **Tests**: Vitest for the router (including "on-device only never reaches the cloud" for every device state), parsing and crop math. Playwright runs the panel headless with a fake Prompt API and Translator, counts requests to the Gemini endpoint (zero on every on-device path), and makes real text and image calls through Firebase AI Logic with App Check.
 
 Measured on a MacBook Pro with Chrome 158 (real Gemini Nano, headless Chrome driven over CDP): English text on device in about 3.5 to 15 s, Korean through the Nano plus Translator chain in 3.5 s, a captured sign image on device in 6.6 s, cloud answers in 2 to 8 s.
+
+The app, measured on the same Mac (macOS 27.2) and the iOS Simulator: a German lease clause to Korean on device in 4.7 to 6.1 s, in the cloud in 2.2 to 2.8 s; sign photos in Japanese, German, Korean and Chinese read on device in 0.2 to 0.4 s each. The app's self-test (`-selftest`) runs these checks against the real models and prints JSON.
 
 ## Challenges we ran into
 - **A silent cloud fallback in on-device-only mode.** Reading the SDK source, we found that the Chrome adapter is only created when `window.LanguageModel` exists. In a browser without the Prompt API, a model created with `ONLY_ON_DEVICE` has no adapter and the request goes to the cloud. We added a guard that refuses on-device requests when the API is missing, plus a test that counts network requests.
@@ -43,10 +50,15 @@ Measured on a MacBook Pro with Chrome 158 (real Gemini Nano, headless Chrome dri
 - **Testing on-device AI without a window.** Playwright's bundled Chromium only has an echo stub for the Prompt API. We kept fast tests on a fake `LanguageModel`, and added scripts that start real Google Chrome in headless mode with its own profile, load the extension over a CDP pipe, and run real Gemini Nano requests, including area capture with simulated mouse drags.
 - **Nano copying instead of translating.** Asked for a JSON object with several fields, Nano sometimes copies the original text into the translation field for Japanese. The app detects this and asks Nano again with a translation-only prompt, still on device.
 
+- **Apple's on-device model left the Korean translation empty.** With a field named `translation`, the model kept returning an empty string or looped until it hit the 8,192-token limit. Renaming the fields (`translatedText`, `explanation`), lowering the temperature and capping the output fixed it on device.
+- **Apple's safety rules on everyday documents.** The default guardrails refused a medical note and a billing notice. The permissive content-transformation guardrails, meant for translating and summarizing user text, fixed those; an insurance denial is still declined, so the app treats "declined" as its own reason and shows it on the consent card instead of a generic error.
+- **Reading text in images fast enough.** Vision's automatic language detection took 25 s on a Japanese sign, and a Latin recognizer on Chinese text took over a minute and returned garbage. Running Korean and Japanese passes in parallel and choosing by the script found (then Chinese or Latin only when needed) brought it to about 0.3 s, and joining wrapped lines keeps sentences whole for the model.
+
 ## Accomplishments that we're proud of
 - The privacy promise is enforced in code and tested, not only written in a settings page.
 - Consent tells the user the reason and the size of what would be sent, before anything is sent.
 - Korean and other languages Nano cannot output yet still get a fully on-device answer.
+- One privacy router, two platforms, two on-device models, the same tests.
 - No server, no stored content, no host permissions.
 
 ## What we learned
@@ -56,12 +68,13 @@ Measured on a MacBook Pro with Chrome 158 (real Gemini Nano, headless Chrome dri
 
 ## What's next
 - An Android version with Gemini Nano through Firebase AI Logic, sharing the same router logic, inside our Lucido app.
+- Camera capture on iPhone (live text from the camera, on device).
 - A reCAPTCHA bridge page so release builds of the extension get App Check attestation without a debug token.
 - Follow-up questions about the same text ("What should I do next?") in a short on-device chat.
 - PDF viewer support.
 
 ## Built with
-TypeScript, Chrome Extensions (Manifest V3, Side Panel API, Context Menus), Chrome Built-in AI (Prompt API with Gemini Nano, Translator API), Firebase AI Logic, Gemini Developer API (gemini-3.5-flash-lite), Firebase App Check, Firebase Remote Config, Vite, esbuild, Vitest, Playwright
+TypeScript, Chrome Extensions (Manifest V3, Side Panel API, Context Menus), Chrome Built-in AI (Prompt API with Gemini Nano, Translator API), Firebase AI Logic, Gemini Developer API (gemini-3.5-flash-lite), Firebase App Check, Firebase Remote Config, Vite, esbuild, Vitest, Playwright, Swift, SwiftUI, Apple Foundation Models, Apple Vision, Firebase Apple SDK, XcodeGen, Swift Testing
 
 ## Try it out / testing instructions for judges
 1. Download `lucido-lens-chrome.zip` from the release page (TODO: release link) and unzip it.
@@ -71,11 +84,16 @@ TypeScript, Chrome Extensions (Manifest V3, Side Panel API, Context Menus), Chro
 5. Open Settings (gear icon) to switch the explanation language and the privacy mode. Pick Korean to see the on-device chain, or pick a language your device does not support in *Ask* mode to see the consent card.
 6. This build contains an App Check debug token registered for judging, so cloud requests work without setup.
 
+iPhone and Mac app (TODO after review: decide whether to offer a notarized Mac download):
+1. On a Mac with Xcode 26.4 or later: `brew install xcodegen`, then in `apple/` run `xcodegen generate` and open `LucidoLens.xcodeproj`.
+2. Choose your team under Signing and run on *My Mac* or an iPhone simulator. Apple Intelligence must be on for on-device answers.
+3. Paste text or drop one of the signs in `demo/`. In the Mac app, select text in any app and use *Services > Translate and explain with Lucido Lens*.
+
 ## Repository
-TODO: https://github.com/<owner>/lucido-lens-chrome
+TODO: https://github.com/<owner>/lucido-lens
 
 ## Demo video
 TODO: YouTube link (under 3 minutes, script in VIDEO.md)
 
 ## Existing work disclosure
-The repository was created on 2026-11-20 during the submission period and all code was written then. The idea and the "documents stay on the device" rule come from our existing mobile app Lucido; no Lucido code is used. Third-party code: Firebase JS SDK (Apache-2.0).
+The repository was created on 2026-11-20 during the submission period and all code was written then. The idea and the "documents stay on the device" rule come from our existing mobile app Lucido; no Lucido code is used. Third-party code: Firebase JS SDK and Firebase Apple SDK (Apache-2.0).

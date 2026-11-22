@@ -1,0 +1,77 @@
+name: LucidoLens
+options:
+  bundleIdPrefix: com.toolnjoy
+  deploymentTarget:
+    iOS: "26.4"
+    macOS: "26.4"
+  createIntermediateGroups: true
+  developmentLanguage: en
+settings:
+  base:
+    DEVELOPMENT_TEAM: CNK496Q9GP
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+packages:
+  Firebase:
+    url: https://github.com/firebase/firebase-ios-sdk
+    from: "12.13.0"
+targets:
+  LucidoLens:
+    type: application
+    supportedDestinations: [iOS, macOS]
+    sources:
+      - path: LucidoLens
+        excludes: [Info.plist]
+    configFiles:
+      Debug: Config.xcconfig
+      Release: Config.xcconfig
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.toolnjoy.lucidolens.hybrid
+        PRODUCT_NAME: Lucido Lens
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_FILE: LucidoLens/Info.plist
+        INFOPLIST_KEY_CFBundleDisplayName: Lucido Lens
+        INFOPLIST_KEY_CFBundleLocalizations: "en ko"
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_NSCameraUsageDescription: Lucido Lens reads text from the camera on this device to translate and explain it.
+        INFOPLIST_KEY_NSPhotoLibraryUsageDescription: Lucido Lens reads text from a photo you choose to translate and explain it.
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.productivity
+        ENABLE_APP_SANDBOX: YES
+        ENABLE_OUTGOING_NETWORK_CONNECTIONS: YES
+        ENABLE_USER_SELECTED_FILES: readonly
+        ENABLE_HARDENED_RUNTIME: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+      configs:
+        Debug:
+          CODE_SIGN_ENTITLEMENTS: Debug.entitlements
+    dependencies:
+      - package: Firebase
+        product: FirebaseAILogic
+      - package: Firebase
+        product: FirebaseAppCheck
+      - package: Firebase
+        product: FirebaseRemoteConfig
+  LucidoLensTests:
+    type: bundle.unit-test
+    supportedDestinations: [macOS]
+    sources:
+      - path: LucidoLensTests
+    dependencies:
+      - target: LucidoLens
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        BUNDLE_LOADER: "$(TEST_HOST)"
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Lucido Lens.app/Contents/MacOS/Lucido Lens"
+schemes:
+  LucidoLens:
+    build:
+      targets:
+        LucidoLens: all
+    test:
+      targets:
+        - LucidoLensTests

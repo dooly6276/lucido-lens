@@ -1,0 +1,4 @@
+// Shared build settings. Local.xcconfig (untracked) can set APPCHECK_DEBUG_TOKEN for
+// development and judging builds. See README "Apple app".
+APPCHECK_DEBUG_TOKEN =
+#include? "Local.xcconfig"
