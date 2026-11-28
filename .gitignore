@@ -17,3 +17,4 @@ apple/*.xcodeproj/xcuserdata/
 apple/*.xcodeproj/project.xcworkspace/xcuserdata/
 .manga-test/
 demo/local/
+apple/build-release/
