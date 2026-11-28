@@ -8,6 +8,7 @@ struct ContentView: View {
     @State private var photoItem: PhotosPickerItem?
     @State private var showFileImporter = false
     @FocusState private var editorFocused: Bool
+    @State private var selection: TextSelection?
 
     var body: some View {
         NavigationStack {
@@ -57,6 +58,16 @@ struct ContentView: View {
                 handleDrop(providers)
             }
         }
+        #if os(macOS)
+        // Cmd+V anywhere in the window, including images, which the text box cannot take.
+        .background {
+            Button("") { pasteShortcut() }
+                .keyboardShortcut("v", modifiers: .command)
+                .opacity(0)
+                .accessibilityHidden(true)
+        }
+        .onAppear { if model.image == nil { editorFocused = true } }
+        #endif
         .task { await model.start() }
     }
 
@@ -111,7 +122,7 @@ struct ContentView: View {
             .overlay(alignment: .topTrailing) { clearButton }
         } else {
             ZStack(alignment: .topLeading) {
-                TextEditor(text: $model.text)
+                TextEditor(text: $model.text, selection: $selection)
                     .font(.body)
                     .focused($editorFocused)
                     .scrollContentBackground(.hidden)
@@ -251,6 +262,41 @@ struct ContentView: View {
         }
         #endif
     }
+
+    #if os(macOS)
+    /// Cmd+V. An image on the clipboard always becomes the input (the text box only takes text).
+    /// Text goes in at the cursor when the box has focus, otherwise it fills the box.
+    private func pasteShortcut() {
+        let pb = NSPasteboard.general
+        let hasImage = NSImage.canInit(with: pb) && pb.string(forType: .string) == nil
+        if editorFocused && model.image == nil && !hasImage, let s = pb.string(forType: .string) {
+            insertAtCursor(s)
+        } else {
+            paste()
+            if model.image == nil { editorFocused = true }
+        }
+    }
+
+    /// Replaces the selection (or inserts at the cursor) the way a normal paste does.
+    private func insertAtCursor(_ s: String) {
+        let text = model.text
+        guard case let .selection(range)? = selection?.indices,
+              range.lowerBound >= text.startIndex, range.upperBound <= text.endIndex else {
+            model.text = text + s
+            return
+        }
+        let start = text.distance(from: text.startIndex, to: range.lowerBound)
+        var updated = text
+        updated.replaceSubrange(range, with: s)
+        // Clear the old selection first: setting text and selection in the same update makes the
+        // text box restore its previous text. The cursor moves after the new text is in.
+        selection = nil
+        model.text = updated
+        DispatchQueue.main.async {
+            selection = TextSelection(insertionPoint: updated.index(updated.startIndex, offsetBy: start + s.count))
+        }
+    }
+    #endif
 
     private func handleDrop(_ providers: [NSItemProvider]) -> Bool {
         guard let provider = providers.first else { return false }
