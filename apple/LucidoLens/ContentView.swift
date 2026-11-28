@@ -246,8 +246,9 @@ struct ContentView: View {
             ResultView(box: box) { model.requestTranslationDownload() }
         case let .consent(info):
             ConsentView(info: info) { answer in Task { await model.answerConsent(answer) } }
-        case let .blocked(message):
-            MessageCard(title: L.t(.blockedTitle), message: message, systemImage: "lock.shield")
+        case let .blocked(message, canRetry):
+            MessageCard(title: L.t(.blockedTitle), message: message, systemImage: "lock.shield",
+                        actionTitle: canRetry ? L.t(.retry) : nil) { Task { await model.explain() } }
         case let .setup(message):
             MessageCard(title: L.t(.blockedTitle), message: message, systemImage: "apple.intelligence")
         case let .error(message):
@@ -368,10 +369,15 @@ struct MessageCard: View {
     var title: String
     var message: String
     var systemImage: String
+    var actionTitle: String? = nil
+    var action: () -> Void = {}
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Label(title, systemImage: systemImage).font(.headline)
             Text(message).font(.callout).foregroundStyle(.secondary)
+            if let actionTitle {
+                Button(actionTitle, action: action).buttonStyle(.bordered).padding(.top, 4)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)

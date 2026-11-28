@@ -12,7 +12,7 @@ final class LensModel {
         case working(onDevice: Bool)
         case result(ExplainOutcomeBox)
         case consent(ConsentInfo)
-        case blocked(String)
+        case blocked(String, canRetry: Bool)
         case setup(String)
         case error(String)
         case canceled
@@ -155,18 +155,33 @@ final class LensModel {
             let notEnabled = L.t(.setupNotEnabled)
             #endif
             phase = .setup(reason == .notEnabled ? notEnabled : L.t(.setupNotReady))
-        case .blocked:
-            phase = .blocked(L.t(.blockedBody))
+        case let .blocked(reason):
+            // A failed run is often a one-off (the model was busy or memory was short), so offer
+            // another try instead of only pointing at the privacy setting.
+            phase = reason == .deviceFailed ? .blocked(L.t(.blockedFailedBody), canRetry: true) : .blocked(L.t(.blockedBody), canRetry: false)
         }
     }
 
     private func run(_ route: Route, _ input: String, fromImage: Bool, truncated: Int?) async {
         phase = .working(onDevice: route != .cloud)
         do {
-            var outcome = try await Explainer.run(route: route, text: input, target: target, runtime: runtime)
+            var outcome: ExplainOutcome
+            #if DEBUG
+            if route == .device && CommandLine.arguments.contains("-demo-device-fail") { throw ExplainError.deviceFailed("demo") }
+            #endif
+            do {
+                outcome = try await Explainer.run(route: route, text: input, target: target, runtime: runtime)
+            } catch ExplainError.deviceFailed where route == .device {
+                // One quiet retry: on-device runs failed once and then worked on the same page (11-28).
+                outcome = try await Explainer.run(route: route, text: input, target: target, runtime: runtime)
+            }
             var download: Locale.Language?
             if outcome.source == .onDevice {
                 download = await DeviceTranslator.polish(&outcome, original: input, target: target)
+                #if DEBUG
+                // Shows the download note on a device that already has every language, to check its layout.
+                if CommandLine.arguments.contains("-demo-translation-download") { download = download ?? Locale.Language(identifier: "ja") }
+                #endif
             }
             phase = .result(ExplainOutcomeBox(outcome: outcome, original: input, fromImage: fromImage, truncatedTo: truncated, translationDownload: download))
         } catch let error as ExplainError {

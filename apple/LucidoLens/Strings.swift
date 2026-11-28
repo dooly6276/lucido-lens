@@ -25,7 +25,7 @@ enum L {
         case consentTitle, consentNotEligible, consentNotEnabled, consentNotReady
         case consentLanguage, consentTooLong, consentDeviceFailed, consentDeclined, consentWhatText, consentImageStays
         case useCloudOnce, alwaysAllow, cancel
-        case blockedTitle, blockedBody, setupNotEnabled, setupNotEnabledPhone, setupNotReady
+        case blockedTitle, blockedBody, blockedFailedBody, retry, setupNotEnabled, setupNotEnabledPhone, setupNotReady
         case truncated
         case canceled, errorTitle, errorQuota, errorAppCheck, errorNoText, errorNoTextInImage, errorGeneric
         case setLanguage, setPrivacy, privDevice, privDeviceDesc, privAsk, privAskDesc, privAuto, privAutoDesc
@@ -79,6 +79,8 @@ enum L {
         .alwaysAllow: "Always allow",
         .cancel: "Cancel",
         .blockedTitle: "Not processed",
+        .blockedFailedBody: "On-device AI did not respond to this request. Try again. To use the cloud, change the privacy mode in Settings.",
+        .retry: "Try again",
         .blockedBody: "Privacy mode is set to On-device only, and on-device AI cannot handle this request. Change the privacy mode in Settings to use the cloud.",
         .setupNotEnabled: "Privacy mode is set to On-device only. Turn on Apple Intelligence in System Settings to continue.",
         .setupNotEnabledPhone: "Privacy mode is set to On-device only. Turn on Apple Intelligence in Settings to continue.",
@@ -153,6 +155,8 @@ enum L {
         .alwaysAllow: "항상 허용",
         .cancel: "취소",
         .blockedTitle: "처리할 수 없음",
+        .blockedFailedBody: "온디바이스 AI가 이 요청에 응답하지 않았습니다. 다시 시도해 주세요. 클라우드를 사용하려면 설정에서 개인정보 보호 모드를 변경해 주세요.",
+        .retry: "다시 시도",
         .blockedBody: "개인정보 보호 모드가 '기기에서만 처리'로 설정되어 있고, 온디바이스 AI로 이 요청을 처리할 수 없습니다. 클라우드를 사용하려면 설정에서 개인정보 보호 모드를 변경해 주세요.",
         .setupNotEnabled: "개인정보 보호 모드가 '기기에서만 처리'로 설정되어 있습니다. 계속하려면 시스템 설정에서 Apple Intelligence를 켜 주세요.",
         .setupNotEnabledPhone: "개인정보 보호 모드가 '기기에서만 처리'로 설정되어 있습니다. 계속하려면 설정 앱에서 Apple Intelligence를 켜 주세요.",
