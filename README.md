@@ -9,6 +9,10 @@ Built for the #BuildHybridAI 2026 hackathon with **Firebase AI Logic hybrid infe
 | Chrome extension | Gemini Nano (Chrome built-in AI) | Gemini through Firebase AI Logic (Web SDK) | `src/` |
 | iPhone and Mac app | Apple Foundation Models (Apple Intelligence) | Gemini through Firebase AI Logic (Apple SDK) | `apple/` |
 
+![Chrome extension: a German lease clause explained by Gemini Nano with the network switched off](docs/chrome.jpg)
+
+![Mac app reading a manga page panel by panel on the device, and the iPhone app after the user allowed the cloud for a text too long for the on-device model](docs/apple.jpg)
+
 ## Why
 
 People read things they did not write and do not fully understand: a lease clause in German, a hospital portal in English, a tax notice, a scanned form on a government site, a screenshot of an error. Copying that into a chatbot sends private content to a server. Lucido Lens keeps it on the device by default and tells you plainly when a request would leave the device, and why.
