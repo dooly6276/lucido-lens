@@ -49,11 +49,17 @@ function deviceLabel(): { text: string; tone: 'ok' | 'warn' | 'muted' } {
 
 const gearIcon = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7 7 0 0 0-1.7 1l-2.4-1-2 3.4L6.6 11a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1c.5.4 1.1.7 1.7 1l.3 2.5h4l.4-2.5c.6-.3 1.2-.6 1.7-1l2.4 1 2-3.4-2.1-1.6ZM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z" transform="translate(-1 0)"/></svg>`;
 
+const svg = (body: string, size = 20) =>
+  `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+const deviceIcon = (size?: number) => svg('<rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/>', size);
+const cloudIcon = (size?: number) => svg('<path d="M7 18h10.5a3.5 3.5 0 0 0 .4-7A6 6 0 0 0 6.3 9.6 4.2 4.2 0 0 0 7 18Z"/>', size);
+const downloadIcon = (size?: number) => svg('<path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14"/>', size);
+
 function render() {
   document.documentElement.lang = uiLanguage();
   app.innerHTML = `
     <header class="top">
-      <h1>${esc(t('appName'))}</h1>
+      <h1><img src="/icons/icon32.png" alt="" width="22" height="22" />${esc(t('appName'))}</h1>
       ${view === 'main'
         ? `<button class="icon" id="open-settings" aria-label="${esc(t('settings'))}" title="${esc(t('settings'))}">${gearIcon}</button>`
         : `<button class="text" id="close-settings">${esc(t('back'))}</button>`}
@@ -69,7 +75,7 @@ function statusBar(): string {
   return `
     <section class="status" data-device="${deviceText}">
       <div class="status-row">
-        <span class="status-text tone-${d.tone}" id="device-status">${esc(d.text)}</span>
+        <span class="status-text tone-${d.tone}">${canDl ? downloadIcon(18) : deviceIcon(18)}<span id="device-status">${esc(d.text)}</span></span>
         ${canDl && downloadProgress === null ? `<button class="small" id="download">${esc(t('download'))}</button>` : ''}
       </div>
       ${deviceChain && deviceText === 'available' ? `<p class="hint">${esc(t('chainHint'))}</p>` : ''}
@@ -145,7 +151,8 @@ function originalBlock(input: ExplainInput): string {
 
 function renderWorking(mode: RunMode) {
   const label = mode === 'device' ? t('workingDevice') : mode === 'cloud' ? t('workingCloud') : t('working');
-  out(`<div class="working" role="status"><span class="spinner" aria-hidden="true"></span>${esc(label)}</div>`);
+  out(`<div class="working" role="status"><span class="spinner" aria-hidden="true"></span>${esc(label)}</div>
+    <div class="skeleton" aria-hidden="true"><span></span><span></span><span></span><span class="short"></span></div>`);
 }
 
 function renderResult(input: ExplainInput, o: ExplainOutcome, note?: string) {
@@ -155,15 +162,18 @@ function renderResult(input: ExplainInput, o: ExplainOutcome, note?: string) {
   out(`
     <article class="result" data-source="${o.source}">
       <div class="source ${onDevice ? 'is-device' : 'is-cloud'}">
-        <strong id="source-label">${esc(onDevice ? t('sourceDevice') : t('sourceCloud'))}</strong>
-        <span class="meta">${esc(o.model)}</span><span class="meta">${esc(t('timing', { s: secs }))}</span>
-        <small>${esc(onDevice ? t('sourceDeviceNote') : t('sourceCloudNote'))}</small>
+        <span class="source-icon">${onDevice ? deviceIcon(22) : cloudIcon(22)}</span>
+        <div>
+          <strong id="source-label">${esc(onDevice ? t('sourceDevice') : t('sourceCloud'))}</strong>
+          <small>${esc(onDevice ? t('sourceDeviceNote') : t('sourceCloudNote'))}</small>
+          <span class="meta"><span>${esc(o.model)}</span><span>${esc(t('timing', { s: secs }))}</span></span>
+        </div>
       </div>
       ${note ? `<p class="note">${esc(note)}</p>` : ''}
-      ${o.result.translation ? `<h2>${esc(t('translation'))}</h2><p class="translation" lang="${targetLang()}">${esc(o.result.translation)}</p>` : ''}
-      <h2>${esc(t('plain'))}</h2><p class="plain" lang="${targetLang()}">${esc(o.result.plain)}</p>
+      ${o.result.translation ? `<section class="block"><h2>${esc(t('translation'))}</h2><p class="translation" lang="${targetLang()}">${esc(o.result.translation)}</p></section>` : ''}
+      <section class="block"><h2>${esc(t('plain'))}</h2><p class="plain" lang="${targetLang()}">${esc(o.result.plain)}</p></section>
       ${o.result.terms.length
-        ? `<h2>${esc(t('terms'))}</h2><dl class="terms" lang="${targetLang()}">${o.result.terms.map((x) => `<dt>${esc(x.term)}</dt><dd>${esc(x.meaning)}</dd>`).join('')}</dl>`
+        ? `<section class="block"><h2>${esc(t('terms'))}</h2><dl class="terms" lang="${targetLang()}">${o.result.terms.map((x) => `<div><dt>${esc(x.term)}</dt><dd>${esc(x.meaning)}</dd></div>`).join('')}</dl></section>`
         : ''}
       ${originalBlock(input)}
       <div class="actions"><button class="secondary" id="copy">${esc(t('copy'))}</button></div>
@@ -183,7 +193,7 @@ function renderConsent(input: ExplainInput, reason: ConsentReason, canDownload: 
   const what = input.kind === 'text' ? t('consentWhatText', { n: input.text.length.toLocaleString() }) : t('consentWhatImage');
   out(`
     <div class="card consent" role="alertdialog" aria-labelledby="consent-title">
-      <h2 id="consent-title">${esc(t('consentTitle'))}</h2>
+      <h2 id="consent-title">${cloudIcon(22)}<span>${esc(t('consentTitle'))}</span></h2>
       <p>${esc(consentReasonText(reason))}</p>
       <p>${esc(what)}</p>
       <div class="actions stack">
@@ -312,6 +322,7 @@ async function fromPending(req: PendingRequest) {
   if (req.kind === 'text') {
     const ta = document.getElementById('text') as HTMLTextAreaElement | null;
     if (ta) ta.value = req.text;
+    document.querySelector('.input')?.classList.toggle('filled', !!req.text.trim());
     if (!req.text.trim()) return renderMessage(t('errorTitle'), t('errorNoText'));
     return handle({ kind: 'text', text: req.text.trim(), pageTitle: req.pageTitle });
   }

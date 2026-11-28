@@ -180,7 +180,7 @@ test('Korean target: Nano (English) + on-device Translator chain stays on the de
   await page.click('#go');
   await expect(page.locator('#source-label')).toHaveText('이 기기에서 처리됨');
   await expect(page.locator('.translation')).toHaveText('[ko] The notice period is three months.');
-  await expect(page.locator('.source .meta').first()).toHaveText('Gemini Nano + Chrome Translator');
+  await expect(page.locator('.source .meta span').first()).toHaveText('Gemini Nano + Chrome Translator');
   expect(ai.n).toBe(0);
   await page.screenshot({ path: `${SHOTS}/result-chain-ko.png`, fullPage: true });
 });
