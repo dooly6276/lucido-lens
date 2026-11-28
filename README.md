@@ -196,7 +196,7 @@ Results on a MacBook Pro (Apple M5 Pro, macOS 27.2) and the iOS Simulator (iPhon
 | English insurance denial | declined on device by Apple's safety rules; *Ask* shows the consent card with that reason, the hybrid session answers from Gemini |
 | 120 copies of the clause | 11,993 tokens against a context of 8,192; asks before using the cloud |
 | OCR of signs in Japanese, German, Korean, Chinese | correct text, 0.2 to 0.4 s per image on the Mac after the first run, 1 to 2 s in the simulator |
-| 20 Japanese manga pages, vertical text (2026-11-28) | bubbles in reading order, 0.3 to 0.9 s per page; translations from Apple Translation, explanations from Apple Foundation Models, 4 to 14 s in all |
+| 20 Japanese manga pages, vertical text (2026-11-28) | bubbles in reading order, 0.3 to 0.9 s per page; 12 of them translated and explained on device (Apple Translation + Apple Foundation Models) in 4 to 14 s |
 
 ### Project structure
 
