@@ -48,6 +48,9 @@ targets:
       configs:
         Debug:
           CODE_SIGN_ENTITLEMENTS: Debug.entitlements
+          # Page analysis for comics runs pixel loops: unoptimized it took 4 s more per page,
+          # and a source build from Xcode's Run button is a Debug build (11-28).
+          SWIFT_OPTIMIZATION_LEVEL: "-O"
     dependencies:
       - package: Firebase
         product: FirebaseAILogic

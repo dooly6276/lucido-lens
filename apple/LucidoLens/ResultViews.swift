@@ -64,10 +64,11 @@ struct ResultView: View {
                   systemImage: onDevice ? "iphone.and.arrow.forward.inward" : "cloud")
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(onDevice ? Color.green : Color.blue)
-            Text(onDevice ? L.t(.sourceDeviceNote) : L.t(.sourceCloudNote))
-                .font(.footnote).foregroundStyle(.secondary)
-            if box.fromImage {
-                Text(L.t(.ocrNote)).font(.footnote).foregroundStyle(.secondary)
+            // On device the title already says nothing left the device (11-28: four lines saying
+            // the same thing looked cluttered). The cloud case says what was sent.
+            if !onDevice {
+                Text(box.fromImage ? L.t(.sourceCloudImageNote) : L.t(.sourceCloudNote))
+                    .font(.footnote).foregroundStyle(.secondary)
             }
             Text("\(modelLabel)   \(L.t(.timing, ["s": String(format: "%.1f", box.outcome.seconds)]))")
                 .font(.footnote.monospacedDigit()).foregroundStyle(.tertiary)

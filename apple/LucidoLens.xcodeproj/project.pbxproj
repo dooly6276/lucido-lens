@@ -22,6 +22,7 @@
 		A2BCA7A3771B74524E1374A6 /* Demo.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB26361C50C83588C83465BD /* Demo.swift */; };
 		B117FAEA78A40B291C68C896 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1BEBDC0531CDAB6297A1C5 /* App.swift */; };
 		DAF5A5D791E26BAEF1875ECE /* LensModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4829DF3CC772556CA2F5F9B /* LensModel.swift */; };
+		DB9F13695DF39ABF487B06D4 /* MangaPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85C31DD6B8906BD9B184D75A /* MangaPage.swift */; };
 		E98F2A242DAFB72E595F25C9 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CD09C5980D8EAAE822EA2B2 /* ContentView.swift */; };
 		F3EE5D7B3BD47362BED73057 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = B26865793D4B2BD04149990C /* GoogleService-Info.plist */; };
 		F92D4A16FE96C8BD0FA6FF24 /* Strings.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB047C849B04DF7DA5D1A299 /* Strings.swift */; };
@@ -47,6 +48,7 @@
 		52BCEFCF3787B748BBA26EA8 /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = ko.lproj/ServicesMenu.strings; sourceTree = "<group>"; };
 		66F5E1FA226FFD981781FAB5 /* OCR.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OCR.swift; sourceTree = "<group>"; };
 		80FCDFA6957410815EDE86CA /* Router.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Router.swift; sourceTree = "<group>"; };
+		85C31DD6B8906BD9B184D75A /* MangaPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MangaPage.swift; sourceTree = "<group>"; };
 		86D76F06A55B3AC3EB47D1A3 /* Explainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Explainer.swift; sourceTree = "<group>"; };
 		9CD09C5980D8EAAE822EA2B2 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		B161C701C5814DF8AD1F71C1 /* LucidoLensTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = LucidoLensTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -56,7 +58,7 @@
 		E4829DF3CC772556CA2F5F9B /* LensModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LensModel.swift; sourceTree = "<group>"; };
 		FA1BEBDC0531CDAB6297A1C5 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
 		FB26361C50C83588C83465BD /* Demo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Demo.swift; sourceTree = "<group>"; };
-		"TEMP_D00196F4-7F51-4978-84F9-B2E7A94FC998" /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
+		"TEMP_40E8CA4A-AD50-4C05-8AB0-5A5D790E0298" /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -110,6 +112,7 @@
 				015F26B92A061EE9544B9E08 /* Firebase.swift */,
 				B26865793D4B2BD04149990C /* GoogleService-Info.plist */,
 				E4829DF3CC772556CA2F5F9B /* LensModel.swift */,
+				85C31DD6B8906BD9B184D75A /* MangaPage.swift */,
 				66F5E1FA226FFD981781FAB5 /* OCR.swift */,
 				1026D6188E24400C6F526C0B /* ResultViews.swift */,
 				80FCDFA6957410815EDE86CA /* Router.swift */,
@@ -120,10 +123,10 @@
 			path = LucidoLens;
 			sourceTree = "<group>";
 		};
-		"TEMP_0AC582DA-1B8E-4B11-83D7-9C480D24AFDC" /* apple */ = {
+		"TEMP_5310D6D2-A22A-480A-B776-CB85AECD7350" /* apple */ = {
 			isa = PBXGroup;
 			children = (
-				"TEMP_D00196F4-7F51-4978-84F9-B2E7A94FC998" /* Config.xcconfig */,
+				"TEMP_40E8CA4A-AD50-4C05-8AB0-5A5D790E0298" /* Config.xcconfig */,
 			);
 			path = apple;
 			sourceTree = "<group>";
@@ -246,6 +249,7 @@
 				05369A4B239E4F2E84B63C9A /* Explainer.swift in Sources */,
 				93453565589B73148CB49F63 /* Firebase.swift in Sources */,
 				DAF5A5D791E26BAEF1875ECE /* LensModel.swift in Sources */,
+				DB9F13695DF39ABF487B06D4 /* MangaPage.swift in Sources */,
 				5FFB3D1E42030A0D104E9585 /* OCR.swift in Sources */,
 				875931025E67026DFECF0AE0 /* ResultViews.swift in Sources */,
 				4FB29FCFF0D68BBCA9F860B5 /* Router.swift in Sources */,
@@ -300,7 +304,7 @@
 		};
 		2D8E315B1C5B97C9BA8E63CA /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = "TEMP_D00196F4-7F51-4978-84F9-B2E7A94FC998" /* Config.xcconfig */;
+			baseConfigurationReference = "TEMP_40E8CA4A-AD50-4C05-8AB0-5A5D790E0298" /* Config.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
@@ -484,7 +488,7 @@
 		};
 		E768D92C877EFCFBB9EA1758 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = "TEMP_D00196F4-7F51-4978-84F9-B2E7A94FC998" /* Config.xcconfig */;
+			baseConfigurationReference = "TEMP_40E8CA4A-AD50-4C05-8AB0-5A5D790E0298" /* Config.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = Debug.entitlements;
@@ -513,6 +517,7 @@
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
