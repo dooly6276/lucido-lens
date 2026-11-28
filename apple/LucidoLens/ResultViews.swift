@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ResultView: View {
     var box: LensModel.ExplainOutcomeBox
+    var onDownloadTranslation: () -> Void = {}
     @State private var copied = false
 
     private var onDevice: Bool { box.outcome.source == .onDevice }
@@ -13,7 +14,18 @@ struct ResultView: View {
                 Text(L.t(.truncated, ["n": "\(n)"]))
                     .font(.footnote).foregroundStyle(.secondary)
             }
-            section(L.t(.translation), box.outcome.result.translatedText)
+            if let pairs = linePairs {
+                pairedTranslation(pairs)
+            } else {
+                section(L.t(.translation), box.outcome.result.translatedText)
+            }
+            if box.translationDownload != nil {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(L.t(.translationDownloadNote)).font(.footnote).foregroundStyle(.secondary)
+                    Button(L.t(.translationDownload), action: onDownloadTranslation)
+                        .buttonStyle(.bordered)
+                }
+            }
             section(L.t(.plain), box.outcome.result.explanation)
             if !box.outcome.result.terms.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
@@ -63,7 +75,36 @@ struct ResultView: View {
     }
 
     private var modelLabel: String {
-        box.outcome.model == Explainer.onDeviceModelName ? "Apple Foundation Models" : box.outcome.model
+        let model = box.outcome.model == Explainer.onDeviceModelName ? "Apple Foundation Models" : box.outcome.model
+        return box.outcome.translator.map { "\(model) + \($0)" } ?? model
+    }
+
+    /// Speech bubbles and other short blocks read from an image: when the translation has one
+    /// line for each original line, show each original right above its translation so the
+    /// reader can match them to the picture.
+    private var linePairs: [(original: String, translated: String)]? {
+        func lines(_ s: String) -> [String] {
+            s.split(separator: "\n").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        }
+        let o = lines(box.original), t = lines(box.outcome.result.translatedText)
+        guard o.count >= 2, o.count == t.count else { return nil }
+        return Array(zip(o, t))
+    }
+
+    private func pairedTranslation(_ pairs: [(original: String, translated: String)]) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(L.t(.translation)).font(.headline)
+            VStack(alignment: .leading, spacing: 14) {
+                ForEach(Array(pairs.enumerated()), id: \.offset) { _, pair in
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(pair.original).font(.footnote).foregroundStyle(.secondary)
+                        Text(pair.translated).font(.body)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .textSelection(.enabled)
+                }
+            }
+        }
     }
 
     private func section(_ title: String, _ body: String) -> some View {

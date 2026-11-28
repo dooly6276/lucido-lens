@@ -129,6 +129,8 @@ The same idea as a native app for iOS and macOS, built with the Firebase AI Logi
 
 - **Paste text, choose a photo, or drop an image** (a letter, a sign, a form, a screenshot). The answer has the same parts as the extension: translation, plain-language explanation, key terms, and where it ran.
 - **Images never leave the device.** Apple's on-device model takes text only, so the app reads the image with the Vision framework on the device first. If a request then needs the cloud, only the recognized text is sent, and the consent card says so.
+- **Comics and vertical Japanese.** Vision returns each vertical column on its own. The app puts the columns of one speech bubble together, reads them right to left, orders bubbles in manga reading order (right to left, top to bottom) and drops furigana, so each bubble becomes one line.
+- **Apple's model plus Apple Translation, all on device.** The ~3B on-device model explains well but translates Japanese poorly, so for on-device answers the translation comes from Apple's Translation framework, line by line, and the explanation from Apple's model through Firebase AI Logic (the Mac and iPhone counterpart of the extension's Nano plus Chrome Translator chain). Each bubble's original sits above its translation. If the language files are missing, the result offers to download them.
 - **Mac Services menu.** Select text in any Mac app and choose *Services > Translate and explain with Lucido Lens*, the Mac counterpart of the extension's right-click menu.
 - **The same three privacy modes** and the same consent card (reason, number of characters, *Use cloud once*, *Always allow*, *Cancel*).
 - The consent card names the real reason the device could not answer: Apple Intelligence is off, the model is still downloading, the language is not supported, the text is longer than the model's context (for example *11,993 of 8,192 tokens*), or Apple's on-device safety rules declined it.
@@ -179,7 +181,7 @@ Optional `apple/Local.xcconfig` (ignored by git): `APPCHECK_DEBUG_TOKEN = <your 
 
 ### Testing
 
-- **Unit tests** (`apple/LucidoLensTests`, Swift Testing, `xcodebuild test` on macOS): the router for every privacy mode and device state (device-only never reaches the cloud), the declined-by-safety path, term filtering, and joining OCR lines.
+- **Unit tests** (`apple/LucidoLensTests`, Swift Testing, `xcodebuild test` on macOS): the router for every privacy mode and device state (device-only never reaches the cloud), the declined-by-safety path, term filtering, joining OCR lines, and vertical manga text (columns right to left, one line per bubble, furigana dropped).
 - **Self-test against the real models.** Launch the app with `-selftest` and it prints one JSON line per check and quits: device status, German clause on device, in the cloud and through the hybrid session, a medical note, a billing notice, an insurance denial, a text longer than the context, and OCR. `-selftest-image -` reads an image from stdin (the app is sandboxed). Signs in four scripts are in `demo/`.
 - **Demo arguments** for screenshots and the video: `-demo-text`, `-demo-image`, `-demo-policy device-only|ask|auto`, `-demo-target ko`, `-demo-run`, `-demo-settings`. `scripts/apple-shot.sh` launches the Mac app in the background with them and captures its window.
 
@@ -194,6 +196,7 @@ Results on a MacBook Pro (Apple M5 Pro, macOS 27.2) and the iOS Simulator (iPhon
 | English insurance denial | declined on device by Apple's safety rules; *Ask* shows the consent card with that reason, the hybrid session answers from Gemini |
 | 120 copies of the clause | 11,993 tokens against a context of 8,192; asks before using the cloud |
 | OCR of signs in Japanese, German, Korean, Chinese | correct text, 0.2 to 0.4 s per image on the Mac after the first run, 1 to 2 s in the simulator |
+| 20 Japanese manga pages, vertical text (2026-11-28) | bubbles in reading order, 0.3 to 0.9 s per page; translations from Apple Translation, explanations from Apple Foundation Models, 4 to 14 s in all |
 
 ### Project structure
 

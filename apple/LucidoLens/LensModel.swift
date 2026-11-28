@@ -30,8 +30,11 @@ final class LensModel {
         var original: String
         var fromImage: Bool
         var truncatedTo: Int?
+        /// Source language whose Apple Translation files can be downloaded for a better translation.
+        var translationDownload: Locale.Language?
         static func == (a: Self, b: Self) -> Bool {
             a.outcome.result == b.outcome.result && a.outcome.model == b.outcome.model && a.original == b.original
+                && a.outcome.translator == b.outcome.translator && a.translationDownload == b.translationDownload
         }
     }
 
@@ -73,6 +76,9 @@ final class LensModel {
     }
 
     func start() async {
+        // Vision's first read in a fresh app took 22 s on a manga page (11-28); reading a tiny
+        // image right after launch loads its models before the user picks a picture.
+        Task.detached(priority: .background) { await OCR.warmUp() }
         runtime = await FirebaseSetup.loadRuntime()
         await refreshDeviceLine()
     }
@@ -157,8 +163,12 @@ final class LensModel {
     private func run(_ route: Route, _ input: String, fromImage: Bool, truncated: Int?) async {
         phase = .working(onDevice: route != .cloud)
         do {
-            let outcome = try await Explainer.run(route: route, text: input, target: target, runtime: runtime)
-            phase = .result(ExplainOutcomeBox(outcome: outcome, original: input, fromImage: fromImage, truncatedTo: truncated))
+            var outcome = try await Explainer.run(route: route, text: input, target: target, runtime: runtime)
+            var download: Locale.Language?
+            if outcome.source == .onDevice {
+                download = await DeviceTranslator.polish(&outcome, original: input, target: target)
+            }
+            phase = .result(ExplainOutcomeBox(outcome: outcome, original: input, fromImage: fromImage, truncatedTo: truncated, translationDownload: download))
         } catch let error as ExplainError {
             switch error {
             case .deviceFailed, .deviceDeclined:
@@ -170,6 +180,26 @@ final class LensModel {
             }
         } catch {
             phase = .error(L.t(.errorGeneric))
+        }
+    }
+
+    /// Set to show Apple's download prompt for the translation language files.
+    var translationRequest: (source: Locale.Language, target: Locale.Language)?
+
+    func requestTranslationDownload() {
+        guard case let .result(box) = phase, let source = box.translationDownload else { return }
+        translationRequest = (source, Locale.Language(identifier: target.code))
+    }
+
+    /// After the language files arrive, translate the shown result again with Apple Translation.
+    func translationDownloaded() async {
+        translationRequest = nil
+        guard case var .result(box) = phase else { return }
+        if case let .translated(text) = await DeviceTranslator.translate(box.original, to: target) {
+            box.outcome.result.translatedText = text
+            box.outcome.translator = DeviceTranslator.name
+            box.translationDownload = nil
+            phase = .result(box)
         }
     }
 

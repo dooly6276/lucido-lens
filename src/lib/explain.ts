@@ -87,6 +87,13 @@ export function buildPrompt(input: ExplainInput, target: string): string {
     `- plain: 2 to 4 short sentences in plain ${lang} that explain what it means and what the reader may need to do, for someone without background knowledge.`,
     `- terms: up to 5 difficult words, names or abbreviations from the original, each with a one-line ${lang} meaning. Use an empty list if there are none.`,
     input.kind === 'image' ? 'If the image has no readable text, describe it briefly in "plain" and leave translation empty.' : '',
+    input.kind === 'image'
+      ? 'If the image is a comic, read the speech bubbles in its reading order (Japanese manga: panels and bubbles right to left, top to bottom, vertical columns right to left) and translate one line per bubble.'
+      : 'When the original has one short line per speech bubble or block, translate each line as one line, in the same order.',
+    ['ja', 'zh'].includes(target)
+      ? 'Keep names of people and places as written in the original.'
+      : `Write names of people and places by how they sound, in the letters of ${lang} (for example the Japanese name 健太郎 is 겐타로 in Korean and Kentaro in English). Never leave Chinese characters or kana in the translation.`,
+    `Translate speech in the speaker's own tone: casual lines stay casual.`,
     `Do not add facts that are not in the original.`,
     input.kind === 'text' ? `\nOriginal:\n"""\n${input.text}\n"""` : '',
   ]

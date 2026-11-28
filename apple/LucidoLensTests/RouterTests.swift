@@ -89,3 +89,34 @@ struct OCRJoinTests {
         #expect(out == "Return in 4 weeks.\nCall us.")
     }
 }
+
+/// Vertical text as in manga: boxes in pixels (y grows upward), measured from Vision on
+/// demo/manga-vertical-ja.png, given in a shuffled order like Vision returns them.
+struct OCRVerticalTests {
+    private func col(_ t: String, _ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat) -> OCR.Line { (t, CGRect(x: x, y: y, width: w, height: h)) }
+    private var page: [OCR.Line] {
+        [col("治ってしまった", 225, 238, 28, 242), col("健太郎", 639, 525, 34, 98), col("お前がくれた", 351, 273, 30, 208),
+         col("もう手遅れなんだよ", 684, 322, 32, 298), col("とっくに", 270, 343, 26, 136), col("見事な一撃も", 306, 273, 36, 210)]
+    }
+
+    @Test func readsColumnsRightToLeftOneLinePerBubble() {
+        #expect(OCR.layout(page) == "もう手遅れなんだよ健太郎\nお前がくれた見事な一撃もとっくに治ってしまった")
+    }
+
+    @Test func dropsFurigana() {
+        let withRuby = page + [col("けんたろう", 675, 525, 11, 98)]
+        #expect(OCR.layout(withRuby) == "もう手遅れなんだよ健太郎\nお前がくれた見事な一撃もとっくに治ってしまった")
+    }
+
+    @Test func readsRowsTopToBottom() {
+        // The same two bubbles moved into a lower panel come after the top panel's bubble.
+        let lower = page.map { col($0.text, $0.rect.minX, $0.rect.minY - 700, $0.rect.width, $0.rect.height) }
+        let top = [col("上の段です", 500, 900, 32, 200)]
+        #expect(OCR.layout(lower + top).hasPrefix("上の段です\n"))
+    }
+
+    @Test func horizontalTextKeepsLineOrder() {
+        let lines = [col("断りしております。", 0, 100, 400, 30), col("お知らせ", 0, 200, 120, 30), col("本日は全館点検のため、ご入館をお", 0, 150, 700, 30)]
+        #expect(OCR.layout(lines) == "お知らせ\n本日は全館点検のため、ご入館をお断りしております。")
+    }
+}

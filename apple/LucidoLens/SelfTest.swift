@@ -14,8 +14,10 @@ enum SelfTest {
             let german = "Der Mieter ist verpflichtet, die Wohnung bei Auszug in einem ordnungsgemäßen Zustand zu übergeben. Schönheitsreparaturen sind nach Maßgabe von § 7 durchzuführen."
 
             let ocrOnly = CommandLine.arguments.contains("-selftest-ocr-only")
+            // Image checks only (OCR, then the on-device answer), for trying many pictures.
+            let imageOnly = CommandLine.arguments.contains("-selftest-image-only")
             var status = await Explainer.deviceStatus(target: ko, text: german)
-            if !ocrOnly {
+            if !ocrOnly && !imageOnly {
             emit(["check": "device-status", "target": "ko", "status": "\(status.0)", "tokens": status.tokens, "limit": status.limit])
 
             await check("device", .device, german, ko, runtime)
@@ -46,7 +48,7 @@ enum SelfTest {
                 }
                 let start = Date()
                 let text = (try? await OCR.recognize(image)) ?? ""
-                emit(["check": "ocr", "chars": text.count, "seconds": Date().timeIntervalSince(start), "text": String(text.prefix(200))])
+                emit(["check": "ocr", "chars": text.count, "seconds": Date().timeIntervalSince(start), "text": String(text.prefix(1500))])
                 if !text.isEmpty && !ocrOnly { await check("ocr-device", .device, text, ko, runtime) }
             }
             exit(0)
@@ -56,10 +58,18 @@ enum SelfTest {
     @MainActor
     static func check(_ name: String, _ route: Route, _ text: String, _ target: TargetLanguage, _ runtime: FirebaseSetup.Runtime) async {
         do {
-            let o = try await Explainer.run(route: route, text: text, target: target, runtime: runtime)
-            emit(["check": name, "ok": true, "source": o.source.rawValue, "model": o.model, "seconds": (o.seconds * 10).rounded() / 10,
-                  "detected": o.result.detectedLanguage, "translation": String(o.result.translatedText.prefix(160)),
-                  "plain": String(o.result.explanation.prefix(160)), "terms": o.result.terms.map(\.term)])
+            var o = try await Explainer.run(route: route, text: text, target: target, runtime: runtime)
+            // Same step as the app: on-device answers get Apple Translation when it is installed.
+            var translation = "model"
+            if o.source == .onDevice {
+                let rawExplanation = o.result.explanation
+                let download = await DeviceTranslator.polish(&o, original: text, target: target)
+                translation = o.translator ?? download.map { "needs download: \($0.minimalIdentifier)" } ?? "unavailable"
+                if o.result.explanation != rawExplanation { translation += ", explanation translated" }
+            }
+            emit(["check": name, "ok": true, "source": o.source.rawValue, "model": o.model, "seconds": (o.seconds * 10).rounded() / 10, "translator": translation,
+                  "detected": o.result.detectedLanguage, "translation": String(o.result.translatedText.prefix(1500)),
+                  "plain": String(o.result.explanation.prefix(600)), "terms": o.result.terms.map(\.term)])
         } catch {
             emit(["check": name, "ok": false, "error": String(describing: error).prefix(400).description])
         }

@@ -15,3 +15,5 @@ apple/.spm/
 apple/build/
 apple/*.xcodeproj/xcuserdata/
 apple/*.xcodeproj/project.xcworkspace/xcuserdata/
+.manga-test/
+demo/local/

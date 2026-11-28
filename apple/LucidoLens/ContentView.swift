@@ -1,6 +1,7 @@
 import SwiftUI
 import PhotosUI
 import UniformTypeIdentifiers
+import Translation
 
 struct ContentView: View {
     @Bindable var model: LensModel
@@ -12,12 +13,13 @@ struct ContentView: View {
 
     var body: some View {
         NavigationStack {
+            ScrollViewReader { scroller in
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     statusLine
                     inputCard
                     actionRow
-                    resultArea
+                    resultArea.id("result")
                 }
                 .padding(.horizontal, horizontalPadding)
                 .padding(.vertical, 16)
@@ -25,6 +27,15 @@ struct ContentView: View {
                 .frame(maxWidth: .infinity)
             }
             .scrollDismissesKeyboard(.interactively)
+            // A finished answer often starts below the fold, on a phone almost always: bring it up.
+            .onChange(of: model.phase) { _, phase in
+                switch phase {
+                case .result, .consent, .error, .blocked, .setup:
+                    withAnimation { scroller.scrollTo("result", anchor: .top) }
+                default: break
+                }
+            }
+            }
             .navigationTitle("Lucido Lens")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
@@ -68,6 +79,11 @@ struct ContentView: View {
         }
         .onAppear { if model.image == nil { editorFocused = true } }
         #endif
+        .translationTask(translationConfiguration) { session in
+            // Apple shows its own prompt to download the language files.
+            try? await session.prepareTranslation()
+            await model.translationDownloaded()
+        }
         .task { await model.start() }
     }
 
@@ -227,7 +243,7 @@ struct ContentView: View {
         case let .working(onDevice):
             ProgressRow(text: onDevice ? L.t(.workingDevice) : L.t(.workingCloud))
         case let .result(box):
-            ResultView(box: box)
+            ResultView(box: box) { model.requestTranslationDownload() }
         case let .consent(info):
             ConsentView(info: info) { answer in Task { await model.answerConsent(answer) } }
         case let .blocked(message):
@@ -239,6 +255,10 @@ struct ContentView: View {
         case .canceled:
             MessageCard(title: L.t(.cancel), message: L.t(.canceled), systemImage: "hand.raised")
         }
+    }
+
+    private var translationConfiguration: TranslationSession.Configuration? {
+        model.translationRequest.map { TranslationSession.Configuration(source: $0.source, target: $0.target) }
     }
 
     // MARK: Input helpers

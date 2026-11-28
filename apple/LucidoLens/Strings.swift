@@ -20,6 +20,7 @@ enum L {
         case emptyTitle, emptyBodyMac, emptyBodyPhone
         case working, workingDevice, workingCloud, readingImage
         case sourceDevice, sourceCloud, sourceDeviceNote, sourceCloudNote, ocrNote
+        case translationDownloadNote, translationDownload
         case original, translation, plain, terms, copy, copied, imageInput
         case consentTitle, consentNotEligible, consentNotEnabled, consentNotReady
         case consentLanguage, consentTooLong, consentDeviceFailed, consentDeclined, consentWhatText, consentImageStays
@@ -55,6 +56,8 @@ enum L {
         .sourceDeviceNote: "Nothing was sent to a server.",
         .sourceCloudNote: "Sent to Gemini through Firebase AI Logic.",
         .ocrNote: "Text was read from the image on this device. The image was not sent.",
+        .translationDownloadNote: "Download the language for Apple's on-device translation to get a more accurate translation.",
+        .translationDownload: "Download language",
         .original: "Original",
         .translation: "Translation",
         .plain: "In plain words",
@@ -127,6 +130,8 @@ enum L {
         .sourceDeviceNote: "서버로 전송된 내용이 없습니다.",
         .sourceCloudNote: "Firebase AI Logic을 통해 Gemini로 전송되었습니다.",
         .ocrNote: "이미지의 텍스트는 이 기기에서 인식되었습니다. 이미지는 전송되지 않았습니다.",
+        .translationDownloadNote: "Apple 기기 번역 언어를 다운로드하면 더 정확하게 번역합니다.",
+        .translationDownload: "언어 다운로드",
         .original: "원문",
         .translation: "번역",
         .plain: "쉬운 설명",

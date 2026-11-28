@@ -1,6 +1,8 @@
 import Foundation
 import FoundationModels
 import FirebaseAILogic
+import NaturalLanguage
+import Translation
 
 /// Languages a user can ask Lucido Lens to explain in. Same list as the Chrome build.
 struct TargetLanguage: Identifiable, Hashable, Sendable {
@@ -37,9 +39,9 @@ struct Explanation: Equatable {
     var detectedLanguage: String
     // Field names matter for the ~3B on-device model: with `translation` and `plain` it often left
     // the translation empty when answering in Korean (measured 11-22); these names fixed it.
-    @Guide(description: "The whole original text, translated sentence by sentence into the answer language. Only the translation, nothing else.")
+    @Guide(description: "The whole original text translated into the answer language, one line for each line of the original, in the same order. Only the translation, nothing else.")
     var translatedText: String
-    @Guide(description: "2 to 4 short sentences in the answer language that explain what the text means and what the reader may need to do.")
+    @Guide(description: "2 to 4 short sentences in the answer language that explain what the text means, the situation or tone, and anything the reader may need to do.")
     var explanation: String
     @Guide(description: "Up to 5 difficult words, names or abbreviations from the original, each with a one-line meaning in the answer language.", .maximumCount(5))
     var terms: [Term]
@@ -63,6 +65,95 @@ struct ExplainOutcome: Sendable {
     var source: InferenceSource
     var model: String
     var seconds: Double
+    /// Set when the translation came from Apple's on-device Translation instead of the model.
+    var translator: String? = nil
+}
+
+/// Apple's on-device Translation, the Mac and iPhone counterpart of Chrome's Translator API.
+///
+/// The ~3B on-device model explains well but translates Japanese poorly: on manga pages it
+/// returned the Japanese unchanged or turned 逃げろ (run!) into "stop!" (11-28). A dedicated
+/// translation model fixes that and still keeps the text on the device. It translates line by
+/// line, so each speech bubble keeps its own line.
+enum DeviceTranslator {
+    static let name = "Apple Translation"
+
+    enum Outcome: Sendable {
+        case translated(String)
+        /// The pair is supported but its language files are not on this device yet.
+        case needsDownload(source: Locale.Language)
+        case unavailable
+    }
+
+    /// The app's one post-processing step for on-device answers: translate the original line by
+    /// line, and put the explanation and term meanings into the answer language when the small
+    /// model wrote them in another one (it answered in Japanese or English for a Korean reader
+    /// on 2 of 12 manga pages, 11-28). Returns the source language when its files can be
+    /// downloaded for a better translation.
+    static func polish(_ outcome: inout ExplainOutcome, original: String, target: TargetLanguage) async -> Locale.Language? {
+        var download: Locale.Language?
+        switch await translate(original, to: target) {
+        case let .translated(text):
+            outcome.result.translatedText = text
+            outcome.translator = name
+        case let .needsDownload(source): download = source
+        case .unavailable: break
+        }
+        if !isWritten(outcome.result.explanation, in: target),
+           case let .translated(text) = await translate(outcome.result.explanation, to: target) {
+            outcome.result.explanation = text
+        }
+        for i in outcome.result.terms.indices where !isWritten(outcome.result.terms[i].meaning, in: target) {
+            if case let .translated(text) = await translate(outcome.result.terms[i].meaning, to: target) {
+                outcome.result.terms[i].meaning = text
+            }
+        }
+        return download
+    }
+
+    /// Whether the text is in the target language, judged by script for Korean, Japanese and
+    /// Chinese and by the language recognizer otherwise.
+    static func isWritten(_ text: String, in target: TargetLanguage) -> Bool {
+        let letters = text.unicodeScalars.filter { $0.properties.isAlphabetic }
+        guard letters.count >= 4 else { return true }
+        func share(_ test: (Unicode.Scalar) -> Bool) -> Double { Double(letters.filter(test).count) / Double(letters.count) }
+        switch target.code {
+        case "ko": return share(OCR.isHangul) > 0.5
+        case "ja": return share(OCR.isKana) > 0.1
+        case "zh": return share(OCR.isHan) > 0.5 && share(OCR.isKana) < 0.05
+        default:
+            return NLLanguageRecognizer.dominantLanguage(for: text)?.rawValue.hasPrefix(target.code) ?? true
+        }
+    }
+
+    static func sourceLanguage(of text: String) -> Locale.Language? {
+        // Kana means Japanese even when kanji make the text look Chinese to the recognizer.
+        if text.unicodeScalars.contains(where: OCR.isKana) { return Locale.Language(identifier: "ja") }
+        guard let code = NLLanguageRecognizer.dominantLanguage(for: text)?.rawValue else { return nil }
+        return Locale.Language(identifier: code)
+    }
+
+    static func translate(_ text: String, to target: TargetLanguage) async -> Outcome {
+        guard let source = sourceLanguage(of: text) else { return .unavailable }
+        let destination = Locale.Language(identifier: target.code)
+        if source.languageCode == destination.languageCode { return .unavailable }
+        switch await LanguageAvailability().status(from: source, to: destination) {
+        case .installed: break
+        case .supported: return .needsDownload(source: source)
+        default: return .unavailable
+        }
+        let lines = text.split(separator: "\n").map { String($0) }
+        do {
+            let session = TranslationSession(installedSource: source, target: destination)
+            let requests = lines.enumerated().map { TranslationSession.Request(sourceText: $1, clientIdentifier: "\($0)") }
+            let responses = try await session.translations(from: requests)
+            var out = lines
+            for r in responses { if let i = r.clientIdentifier.flatMap(Int.init), i < out.count { out[i] = r.targetText } }
+            return .translated(out.joined(separator: "\n"))
+        } catch {
+            return .unavailable
+        }
+    }
 }
 
 enum ExplainError: Error, Equatable {
@@ -79,11 +170,20 @@ enum Explainer {
     static let onDeviceModelName = "apple-foundation-models-system-language-model"
 
     static func instructions(target: TargetLanguage) -> String {
-        """
-        You help people understand text they found in a letter, a form, a sign, a web page or an app.
+        // 11-28: from a manga page the on-device model left the name 杏寿郎 in kanji and turned
+        // casual lines into stiff formal ones. Names are now written by sound in the answer
+        // language, and dialogue keeps the speaker's tone.
+        let keepsHan = ["ja", "zh"].contains(target.code)
+        let names = keepsHan
+            ? "Keep names of people and places as written in the original."
+            : "Write names of people and places by how they sound, in the letters of \(target.englishName) (for example the Japanese name 健太郎 is 겐타로 in Korean and Kentaro in English). Never leave Chinese characters, kana or other foreign letters in the translation."
+        return """
+        You help people understand text they found in a letter, a form, a sign, a comic, a web page or an app.
         Write every field in \(target.englishName), except detectedLanguage.
-        The explanation is for someone without background knowledge.
-        Use polite, formal sentences.
+        Text read from an image has one line per speech bubble or block. Translate each line as one line, in the same order, joining the pieces of a sentence that the line breaks split.
+        \(names)
+        Translate speech in the speaker's own tone: casual lines stay casual.
+        The explanation is for someone without background knowledge. Write it in polite, formal sentences.
         Do not add facts that are not in the original.
         """
     }

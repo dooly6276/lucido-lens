@@ -18,6 +18,10 @@ struct LucidoLensApp: App {
         MacAppDelegate.model = m
         #endif
         if CommandLine.arguments.contains("-selftest") {
+            #if os(macOS)
+            // Headless runs must not take the keyboard from whoever is using the Mac (11-28).
+            NSApplication.shared.setActivationPolicy(.prohibited)
+            #endif
             SelfTest.start()
         }
         Demo.apply(to: m)
