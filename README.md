@@ -9,6 +9,8 @@ Built for the #BuildHybridAI 2026 hackathon with **Firebase AI Logic hybrid infe
 | Chrome extension | Gemini Nano (Chrome built-in AI) | Gemini through Firebase AI Logic (Web SDK) | `src/` |
 | iPhone and Mac app | Apple Foundation Models (Apple Intelligence) | Gemini through Firebase AI Logic (Apple SDK) | `apple/` |
 
+**Demo video (2 min 21 s):** https://youtu.be/9MjVhaGmOus
+
 ![Chrome extension: a German lease clause explained by Gemini Nano with the network switched off](docs/chrome.jpg)
 
 ![Mac app reading a manga page panel by panel on the device, and the iPhone app after the user allowed the cloud for a text too long for the on-device model](docs/apple.jpg)
