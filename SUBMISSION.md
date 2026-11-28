@@ -78,20 +78,25 @@ The app, measured on the same Mac (macOS 27.2) and the iOS Simulator: a German l
 TypeScript, Chrome Extensions (Manifest V3, Side Panel API, Context Menus), Chrome Built-in AI (Prompt API with Gemini Nano, Translator API), Firebase AI Logic, Gemini Developer API (gemini-3.5-flash-lite), Firebase App Check, Firebase Remote Config, Vite, esbuild, Vitest, Playwright, Swift, SwiftUI, Apple Foundation Models, Apple Vision, Firebase Apple SDK, XcodeGen, Swift Testing
 
 ## Try it out / testing instructions for judges
-1. Download `lucido-lens-chrome.zip` from the release page (TODO: release link) and unzip it.
-2. In Chrome 138 or later, open `chrome://extensions`, turn on Developer mode, click *Load unpacked*, choose the unzipped `dist` folder.
+1. Download `lucido-lens-chrome.zip` from the release page (https://github.com/dooly6276/lucido-lens/releases/latest) and unzip it.
+2. In Chrome 138 or later, open `chrome://extensions`, turn on Developer mode, click *Load unpacked*, choose the unzipped folder (the one with `manifest.json`).
 3. Click the Lucido Lens icon to open the side panel. If it says *On-device AI not downloaded*, click *Download* once.
 4. On any page, select text, right-click, choose *Translate and explain*. Press Alt+Shift+L and drag over an image or chart to try the image path.
 5. Open Settings (gear icon) to switch the explanation language and the privacy mode. Pick Korean to see the on-device chain, or pick a language your device does not support in *Ask* mode to see the consent card.
 6. This build contains an App Check debug token registered for judging, so cloud requests work without setup.
 
-iPhone and Mac app (TODO after review: decide whether to offer a notarized Mac download):
+Mac app, ready to run (Apple silicon, macOS 26.4 or later, Apple Intelligence on for on-device answers):
+1. Download `Lucido-Lens-macOS.zip` from the release page (https://github.com/dooly6276/lucido-lens/releases/latest), unzip it and move *Lucido Lens* to Applications.
+2. The build is signed but not notarized: Apple's developer certificate portal is closed for our team while our membership moves from an individual to an organization. On first launch macOS blocks it; open *System Settings > Privacy & Security* and click *Open Anyway* (or run `xattr -dr com.apple.quarantine "/Applications/Lucido Lens.app"`).
+3. It contains the App Check debug token registered for judging, so cloud requests work without setup. Paste text or drop one of the images in `demo/`, or select text in any app and use *Services > Translate and explain with Lucido Lens*.
+
+iPhone and Mac app from source:
 1. On a Mac with Xcode 26.4 or later: `brew install xcodegen`, then in `apple/` run `xcodegen generate` and open `LucidoLens.xcodeproj`.
 2. Choose your team under Signing and run on *My Mac* or an iPhone simulator. Apple Intelligence must be on for on-device answers.
 3. Paste text or drop one of the signs in `demo/`. In the Mac app, select text in any app and use *Services > Translate and explain with Lucido Lens*.
 
 ## Repository
-TODO: https://github.com/<owner>/lucido-lens
+https://github.com/dooly6276/lucido-lens
 
 ## Demo video
 TODO: YouTube link (under 3 minutes, script in VIDEO.md)

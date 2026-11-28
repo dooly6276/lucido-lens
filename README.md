@@ -64,8 +64,8 @@ Text version: the service worker only collects the input. The side panel asks Ch
 
 Requirements: Google Chrome 138 or later on desktop. For on-device inference Chrome needs to support Gemini Nano on your hardware (see [Chrome's built-in AI requirements](https://developer.chrome.com/docs/ai/get-started)).
 
-1. Download the release zip (`lucido-lens-chrome.zip`) or build it (below) and unzip it.
-2. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**, and choose the `dist` folder.
+1. Download `lucido-lens-chrome.zip` from the [latest release](https://github.com/dooly6276/lucido-lens/releases/latest) or build it (below) and unzip it.
+2. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**, and choose the unzipped folder (the one with `manifest.json`; if you built it yourself, the `dist` folder).
 3. Pin Lucido Lens and click its icon to open the side panel.
 4. If the status line says *On-device AI not downloaded*, click **Download** once. Chrome downloads Gemini Nano in the background; after that it works offline.
 5. Select text on any page, right-click, choose *Translate and explain*. Or press Alt+Shift+L and drag over an area.
@@ -167,6 +167,10 @@ If the device run fails or Apple's safety rules decline the text, the request is
 - Xcode 26.4 or later (built with Xcode 27.2).
 - iOS 26.4 or macOS 26.4 or later.
 - For on-device answers: an Apple Intelligence device (iPhone 15 Pro or later, a Mac with Apple silicon) with Apple Intelligence turned on. The iOS Simulator on such a Mac also runs the on-device model. Without it, the app works in the cloud after consent.
+
+### Download (judges)
+
+`Lucido-Lens-macOS.zip` on the [latest release](https://github.com/dooly6276/lucido-lens/releases/latest) is a Release build for Apple silicon Macs (macOS 26.4 or later). It is signed but not notarized, because Apple's certificate portal is closed for our team while the membership moves from an individual to an organization. On first launch, macOS blocks it: open **System Settings > Privacy & Security** and click **Open Anyway**, or run `xattr -dr com.apple.quarantine "/Applications/Lucido Lens.app"`. The build carries the App Check debug token registered for judging, so cloud requests work without setup.
 
 ### Build and run
 
